@@ -1,0 +1,1691 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Med Study Desk</title>
+<meta name="theme-color" content="#7C3AED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Med Study">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Cpath d='M10 32h11l6-14 10 28 6-14h11' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one sticky header with five tabs, then a single column of panels. The Today tab opens with a patient-monitor style strip of vitals (due, streak, minutes, reviewed). */
+:root{
+  --bg:#FFF6F3; --surface:#FFFFFF; --surface2:#F9ECE8; --ink:#111827; --muted:#6B7280; --line:#EFE2DF;
+  --accent:#7C3AED; --accent-ink:#FFFFFF; --accent-soft:#F3EBFF;
+  --grad:linear-gradient(135deg,#7C3AED 0%,#D946EF 48%,#F97316 100%);
+  --good:#15803D; --good-soft:#DCFCE7; --warn:#B45309; --warn-soft:#FEF3C7; --bad:#B91C1C; --bad-soft:#FEE2E2;
+  --font-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1522; --surface:#151F30; --surface2:#1D293D; --ink:#E7EDF7; --muted:#9AA9BF; --line:#2A384F;
+    --accent:#7FA2FF; --accent-ink:#0B1426; --accent-soft:#1E2E52;
+    --good:#4CC38A; --good-soft:#173326; --warn:#E3B34F; --warn-soft:#3A2F14; --bad:#F08A8A; --bad-soft:#3B1D1F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1522; --surface:#151F30; --surface2:#1D293D; --ink:#E7EDF7; --muted:#9AA9BF; --line:#2A384F;
+  --accent:#7FA2FF; --accent-ink:#0B1426; --accent-soft:#1E2E52;
+  --good:#4CC38A; --good-soft:#173326; --warn:#E3B34F; --warn-soft:#3A2F14; --bad:#F08A8A; --bad-soft:#3B1D1F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(125deg,#6D28D9 0%,#A855F7 32%,#EC4899 66%,#F97316 100%) fixed;color:var(--ink);font:400 15px/1.5 var(--font-body);
+  padding-block:24px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:transparent;z-index:10}
+.app{max-width:1020px;margin:0 auto;background:var(--bg);border-radius:26px;padding:18px 24px 28px;box-shadow:0 28px 70px rgba(17,24,39,.22),0 0 0 1px rgba(255,255,255,.35)}
+@media (max-width:600px){body{padding-block:10px 24px}.app{border-radius:18px;padding:12px 14px 22px}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{text-wrap:balance}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(255,246,243,.92);backdrop-filter:blur(10px);padding:6px 0 12px;border-bottom:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px 18px}
+@media (max-width:820px){.bar{grid-template-columns:1fr auto}.tabs{grid-column:1/-1;order:3;justify-content:flex-start;overflow-x:auto;padding-bottom:2px}}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:#111827;color:#FFFFFF;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(17,24,39,.18)}
+h1{font:800 17px/1.1 var(--font-head);margin:0;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.right{display:flex;align-items:center;gap:8px;min-width:0}
+.status{font:500 11px var(--font-mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.status.bad{color:var(--bad);border-color:var(--bad-soft)}
+.mini{font:600 12px var(--font-mono);border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 10px;cursor:pointer}
+.tabs{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:600 13px var(--font-body);padding:6px 10px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;justify-content:center;align-items:center;white-space:nowrap;transition:background .15s,color .15s}
+.tab:hover{color:var(--ink);background:rgba(17,24,39,.04)}
+.tab[aria-current="page"]{color:var(--ink);background:var(--surface);box-shadow:0 2px 10px rgba(17,24,39,.07)}
+.tab .n{font:600 11px var(--font-mono);background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:1px 6px}
+main{padding-top:20px}
+.view{display:grid;gap:16px}
+.view[hidden]{display:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 6px 24px rgba(17,24,39,.04)}
+.panel h2{font:600 15px var(--font-head);margin:0 0 12px}
+.eyebrow{font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.vitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;box-shadow:0 6px 24px rgba(17,24,39,.04)}
+.v{padding:14px 16px;min-width:0;border-left:1px solid var(--line)}
+.v:first-child{border-left:0}
+.v b{display:block;font:500 30px/1.15 var(--font-mono);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.vitals{grid-template-columns:repeat(2,minmax(0,1fr))}.v:nth-child(3){border-left:0}.v:nth-child(n+3){border-top:1px solid var(--line)}}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cta p{margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:500 14px var(--font-body);padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.btn:hover{border-color:var(--muted);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#FFFFFF;box-shadow:0 6px 18px rgba(124,58,237,.25)}
+.btn.primary:hover{box-shadow:0 8px 22px rgba(236,72,153,.32)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.big{padding:14px 18px;font-size:16px;width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.field{display:grid;gap:5px;min-width:0}
+.field>span{font:600 12px var(--font-body);color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:84px}
+.formrow{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.formrow.three{grid-template-columns:minmax(0,1fr) minmax(0,150px) auto}
+@media (max-width:560px){.formrow,.formrow.three{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:12px}
+.list{display:grid}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.row:first-child{border-top:0;padding-top:0}
+.row .t{font-weight:500;overflow-wrap:anywhere}
+.row .s{color:var(--muted);font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chip{display:inline-block;font:600 11px var(--font-mono);padding:2px 8px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.srow{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.srow .n{font:500 13px var(--font-mono);color:var(--muted);white-space:nowrap}
+.meter{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--good);width:0}
+.meter.big{height:6px}
+.meter.big i{background:var(--accent)}
+.bars{display:flex;gap:4px;height:64px}
+.bar{flex:1;min-width:0;display:flex;align-items:flex-end}
+.bar i{display:block;width:100%;background:var(--accent);opacity:.45;border-radius:3px 3px 0 0}
+.bar.today i{opacity:1}
+.axis{display:flex;gap:4px;margin-top:4px;font:11px var(--font-mono);color:var(--muted)}
+.axis span{flex:1;text-align:center;min-width:0}
+.charts{display:grid;gap:18px}
+.rcard{display:grid;gap:16px;align-content:start;min-height:220px}
+.rmeta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.q{font:500 22px/1.35 var(--font-head);white-space:pre-wrap;overflow-wrap:anywhere}
+.a{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px dashed var(--line);padding-top:14px}
+.explain{background:var(--accent-soft);border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere}
+.rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rate{border:1px solid var(--line);border-radius:8px;padding:10px 4px;background:var(--surface);cursor:pointer;display:grid;gap:2px;text-align:center;font:600 14px var(--font-body)}
+.rate small{font:500 11px var(--font-mono);color:var(--muted)}
+.rate.bad{background:var(--bad-soft);color:var(--bad)}
+.rate.warn{background:var(--warn-soft);color:var(--warn)}
+.rate.good{background:var(--good-soft);color:var(--good)}
+.rate.acc{background:var(--accent-soft);color:var(--accent)}
+.rate small{color:inherit;opacity:.85}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;text-align:left;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:400 15px var(--font-body);cursor:pointer}
+.opt b{font:600 13px var(--font-mono);color:var(--muted)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opt:disabled{cursor:default;opacity:1}
+.vig{font-size:16px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.clock{font:500 clamp(56px,17vw,108px)/1 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.center{text-align:center;display:grid;gap:14px;justify-items:center}
+.pre{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pbtn{font:600 13px var(--font-mono);padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.pbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pbtn:disabled{opacity:.5;cursor:not-allowed}
+.durs{display:grid;grid-template-columns:repeat(3,minmax(0,140px));gap:10px;justify-content:center;width:100%}
+@media (max-width:480px){.durs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gen{display:grid;gap:8px}
+.gitem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.gitem input{width:auto;margin-top:4px}
+.gitem .t{font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
+.gitem .s{color:var(--muted);font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.note{font-size:13px;color:var(--muted);margin:0}
+.err{color:var(--bad);font-size:14px;margin:0}
+.foot{margin:28px 0 0;font-size:12px;color:var(--muted)}
+.score{font:500 44px/1 var(--font-mono)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Sources & AI Assistant */
+.dropzone{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;background:var(--bg);transition:border-color .15s,background .15s;display:grid;gap:10px;justify-items:center;cursor:pointer}
+.dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
+.src-card{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.src-card:first-child{border-top:0;padding-top:0}
+@media (max-width:560px){.src-card{grid-template-columns:48px minmax(0,1fr)}.src-actions{grid-column:1/-1;justify-content:flex-start}}
+.src-thumb{width:56px;height:56px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);display:grid;place-items:center;overflow:hidden;font:600 12px var(--font-mono);color:var(--muted)}
+.src-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.src-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.src-preview{margin-top:10px;padding:12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;gap:10px}
+.src-preview img{max-height:260px;width:auto;border-radius:6px;border:1px solid var(--line)}
+.src-toggle{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--font-body);cursor:pointer;user-select:none}
+.src-toggle input{width:auto;margin:0}
+.ai-chat{display:grid;gap:10px;max-height:360px;overflow-y:auto;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ai-msg{padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%}
+.ai-msg.user{justify-self:end;background:var(--accent);color:var(--accent-ink)}
+.ai-msg.bot{justify-self:start;background:var(--surface);border:1px solid var(--line)}
+.ai-quick{display:flex;gap:6px;flex-wrap:wrap}
+.pill-btn{font:500 12px var(--font-body);padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.pill-btn:hover{border-color:var(--accent);color:var(--accent)}
+.gh-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:50}
+.gh-modal{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:480px;width:100%;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.28);display:grid;gap:12px}
+/* Blur-to-Memorize & Dark mode adjustments */
+.blur-ans{filter:blur(6px);user-select:none;cursor:pointer;transition:filter .15s}
+.blur-ans.revealed,.blur-ans:hover{filter:none}
+:root[data-theme="dark"] .top{background:rgba(21,31,48,.92)}
+:root[data-theme="dark"] .logo{background:#7C3AED}
+:root[data-theme="dark"] .monitor{background:#0B1120;border:1px solid #2A384F}
+:root[data-theme="dark"] .monitor-card{background:#1D293D;color:#E7EDF7}
+/* GitHub-style 12-week activity heatmap & Command Palette */
+.heatmap{display:grid;grid-template-columns:repeat(12,20px);gap:4px;margin-top:8px}
+.hm-col{display:grid;gap:4px}
+.hm-cell{aspect-ratio:1;border-radius:3px;background:var(--surface2);border:1px solid rgba(17,24,39,.04);transition:transform .1s}
+.hm-cell:hover{transform:scale(1.25);z-index:2}
+.hm-cell[data-lvl="1"]{background:#E9D5FF}
+.hm-cell[data-lvl="2"]{background:#C084FC}
+.hm-cell[data-lvl="3"]{background:#EC4899}
+.hm-cell[data-lvl="4"]{background:#F97316}
+:root[data-theme="dark"] .hm-cell[data-lvl="1"]{background:#3B0764}
+:root[data-theme="dark"] .hm-cell[data-lvl="2"]{background:#6B21A8}
+:root[data-theme="dark"] .hm-cell[data-lvl="3"]{background:#BE185D}
+:root[data-theme="dark"] .hm-cell[data-lvl="4"]{background:#EA580C}
+.hm-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:284px;margin-top:8px;font:500 11px var(--font-mono);color:var(--muted)}
+.hm-dots{display:flex;align-items:center;gap:4px}
+.hm-dots i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.cmd-list{display:grid;gap:6px;max-height:280px;overflow-y:auto}
+.cmd-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;font:500 13.5px var(--font-body)}
+.cmd-item:hover{border-color:var(--accent);background:var(--accent-soft)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#FFFFFF;padding:10px 18px;border-radius:999px;font:500 13px var(--font-body);box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:60}
+
+
+/* Hero & Split Layout */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr);gap:24px;align-items:center;padding:12px 0 8px}
+@media (max-width:780px){.hero{grid-template-columns:minmax(0,1fr);gap:18px}}
+.hero-title{font:800 clamp(32px,4.5vw,46px)/1.06 var(--font-head);letter-spacing:-.04em;margin:0 0 12px;color:var(--ink)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font:400 15.5px/1.55 var(--font-body);color:var(--muted);margin:0 0 20px;max-width:44ch}
+.hero-notes{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font:500 12px var(--font-body);color:var(--muted)}
+.monitor{background:#111827;color:#F9FAFB;border-radius:20px;padding:16px;box-shadow:0 22px 48px rgba(17,24,39,.22);display:grid;gap:12px;position:relative}
+.monitor-top{display:flex;align-items:center;justify-content:space-between;font:600 12px var(--font-mono);color:#9CA3AF}
+.monitor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.m-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px}
+.m-tile span{display:block;font:600 10px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#9CA3AF}
+.m-tile b{display:block;font:700 26px/1.15 var(--font-head);margin-top:4px;color:#FFFFFF}
+.monitor-card{background:#FFFFFF;color:#111827;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.split-desk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+@media (max-width:820px){.split-desk{grid-template-columns:minmax(0,1fr)}}
+/* Phone & iPad responsiveness + touch ergonomics */
+html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,.tab,.pill-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.gh-modal{max-height:90dvh;overflow-y:auto}
+.heatmap{max-width:100%}
+@media (pointer:coarse){
+  .btn,.tab,.pill-btn{min-height:42px}
+  .btn.sm{min-height:36px;padding:6px 12px}
+  input,select,textarea{font-size:16px}
+}
+@media (max-width:920px){
+  .bar{grid-template-columns:auto 1fr;gap:10px}
+  .right{justify-self:end}
+  .tabs{grid-column:1/-1;order:3;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0 4px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto}
+  .hero,.split-desk{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .status{display:none}
+  .heatmap{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+  .rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .actions .btn{flex:1 1 auto;text-align:center}
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="bar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2.5-6 4 12 2.5-6H22"/></svg></span>
+        <h1>Med Study Desk</h1>
+      </div>
+      <nav id="tabs" class="tabs" aria-label="Sections"></nav>
+      <div class="right">
+        <button id="miniTimer" class="mini" type="button" hidden></button>
+        <button id="installBtn" class="btn sm primary" type="button" hidden>Install App</button>
+        <button id="cmdBtn" class="btn sm" type="button" title="Quick Jump (Ctrl+K)">⌘K</button>
+        <button id="themeBtn" class="btn sm" type="button" title="Toggle Dark/Light mode">Dark</button>
+        <button id="ghBtn" class="btn sm" type="button">GitHub</button>
+        <span id="status" class="status" role="status">Connecting…</span>
+      </div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <p class="foot">Cards, questions and explanations written by Claude can contain mistakes. Check them against your lecture slides or a standard textbook before you memorize them. This tool supports your studying and does not give medical advice.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- constants ---------- */
+const SUBJECTS=['Anatomy','Physiology','Biochemistry','Pharmacology','Pathology','Microbiology','Immunology','Neuroscience','Clinical','Other'];
+const VIEWS=['today','review','cards','quiz','sources','focus'];
+const LABELS={today:'Today',review:'Review',cards:'Cards',quiz:'Quiz',sources:'Sources',focus:'Focus'};
+const LS_KEY='medstudydesk.v1';
+const STARTER=[
+['Anatomy','Which nerve is at risk in a fracture of the surgical neck of the humerus?','Axillary nerve (C5-C6). Weak deltoid and teres minor, and loss of sensation over the lateral shoulder.'],
+['Physiology','Which factor is the strongest determinant of resistance to flow in a blood vessel?','Vessel radius. Resistance is proportional to 1/r⁴ (Poiseuille), so a small drop in radius raises resistance sharply.'],
+['Pharmacology','Antidote for acetaminophen overdose, and how does it work?','N-acetylcysteine. It replenishes glutathione, which detoxifies the toxic metabolite NAPQI. Most effective when started early.'],
+['Microbiology','Most common bacterial cause of community-acquired pneumonia in adults?','Streptococcus pneumoniae: gram-positive, lancet-shaped diplococci, alpha-hemolytic, optochin sensitive, bile soluble.'],
+['Biochemistry','Rate-limiting enzyme of glycolysis and its main regulators?','Phosphofructokinase-1 (PFK-1). Activated by AMP and fructose-2,6-bisphosphate. Inhibited by ATP and citrate.'],
+['Pathology','Which cell is characteristic of Hodgkin lymphoma, and what are its markers?','Reed-Sternberg cell: binucleate "owl-eye" cell, CD15+ and CD30+.'],
+['Pharmacology','Mechanism of warfarin, and which factors does it affect?','Inhibits vitamin K epoxide reductase (VKORC1), which reduces gamma-carboxylation of factors II, VII, IX, X and proteins C and S. Monitor with PT/INR.'],
+['Physiology','What produces the plateau (phase 2) of the ventricular myocyte action potential?','Ca²⁺ influx through L-type channels, balanced by K⁺ efflux.'],
+['Anatomy','Which artery is most often torn in an epidural hematoma, and where?','Middle meningeal artery, usually after a fracture at the pterion. CT shows a biconvex (lens-shaped) collection that does not cross sutures.'],
+['Biochemistry','Which enzymes need thiamine (vitamin B1)?','Pyruvate dehydrogenase, alpha-ketoglutarate dehydrogenase, branched-chain ketoacid dehydrogenase (as TPP) and transketolase. Deficiency causes beriberi and Wernicke-Korsakoff syndrome.'],
+['Pathology','What are the components of Virchow triad?','Stasis, endothelial injury and hypercoagulability. Together they predispose to thrombosis.'],
+['Pharmacology','First-line treatment for anaphylaxis: drug, route and site?','Epinephrine, intramuscular, anterolateral thigh. Repeat if there is no response, then give adjuncts and observe.']
+];
+
+/* ---------- tiny helpers ---------- */
+const h=(tag,attrs,...kids)=>{
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':String(v));
+  }
+  for(const kid of kids.flat(Infinity)){
+    if(kid==null||kid===false)continue;
+    e.append(kid.nodeType?kid:document.createTextNode(String(kid)));
+  }
+  return e;
+};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parts=s=>s.split('-').map(Number);
+const addDays=(s,n)=>{const [y,m,d]=parts(s);return ymd(new Date(y,m-1,d+n));};
+const daysBetween=(a,b)=>{const x=parts(a),y=parts(b);return Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/86400000);};
+const fmtDate=s=>{const [y,m,d]=parts(s);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const chip=(t,c)=>h('span',{class:'chip'+(c?' '+c:'')},t);
+const mmss=ms=>{const s=Math.ceil(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60);};
+
+/* ---------- state ---------- */
+const S={cards:[],days:{},sources:[],aiChat:[],profile:{exams:[],geminiKey:'',aiLang:'bi',strictSource:true,theme:'',blurMode:false,ghRepo:'mohammadbshar644-dot/med-study-desk',ghBranch:'main',ghPath:'med-study-desk-data.json',ghToken:''},backend:'pending',loaded:false,slow:false,dbError:null,writeErr:null};
+let refs=null,lsFail=false,current='today';
+const V={};
+const AI={fn:null,state:'pending'};
+function aiPrefRules(){
+  const lang=S.profile.aiLang==='bi'
+    ?'Write clear, easy-to-understand explanations in Arabic while keeping exact English medical terms inline (e.g., مصطلح بالعربي (English Medical Term)). '
+    :'Write in clear, concise English. ';
+  const strict=S.profile.strictSource
+    ?'STRICT RULE: Base every answer, question, and explanation ONLY on the provided uploaded lecture sources/notes—do not add outside textbook facts, and cite [Source Name / Page #] whenever available. '
+    :'';
+  return lang+strict;
+}
+function applyTheme(){
+  const t=S.profile.theme||'';
+  if(t)document.documentElement.setAttribute('data-theme',t);
+  else document.documentElement.removeAttribute('data-theme');
+  const tb=document.getElementById('themeBtn');
+  if(tb)tb.textContent=t==='dark'?'Light':'Dark';
+}
+function aiMode(){
+  if(AI.state==='ok'&&AI.fn)return 'claude';
+  if(S.profile&&S.profile.geminiKey&&S.profile.geminiKey.trim())return 'gemini';
+  return 'local';
+}
+async function callGeminiAPI(prompt,images=[]){
+  const key=(S.profile.geminiKey||'').trim();
+  const parts=[{text:prompt}];
+  for(const img of images){
+    if(img&&img.dataUrl){
+      const m=img.dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+      if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});
+    }
+  }
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts}]})
+  });
+  if(!res.ok){
+    const err=await res.text().catch(()=>'');
+    throw new Error('Gemini API error ('+res.status+'): '+(err.slice(0,160)||res.statusText));
+  }
+  const data=await res.json();
+  const txt=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts?data.candidates[0].content.parts.map(p=>p.text||'').join(''):'';
+  if(!txt)throw new Error('Empty response from Gemini.');
+  return txt;
+}
+function localSummarize(text,name){
+  const clean=text.replace(/\s+/g,' ').trim();
+  if(!clean)return 'No readable text found in '+name+'. Add a short note or caption so the assistant can reference it.';
+  const sents=clean.split(/(?<=[.!?])\s+/).filter(s=>s.length>20);
+  const pick=sents.slice(0,5);
+  return 'Key points from '+name+':\n• '+pick.join('\n• ');
+}
+function localAnswer(query,sources){
+  const qWords=query.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2);
+  const hits=[];
+  for(const s of sources){
+    const full=(s.text||'')+'\n'+(s.summary||'')+'\n'+(s.note||'');
+    if(!full.trim())continue;
+    const chunks=full.split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.length>12);
+    for(const ch of chunks){
+      const low=ch.toLowerCase();
+      let score=0;
+      for(const w of qWords){if(low.includes(w))score++;}
+      if(score>0)hits.push({score,text:ch,source:s.name});
+    }
+  }
+  hits.sort((a,b)=>b.score-a.score);
+  if(!hits.length){
+    if(qWords.some(w=>['summar','overview','key','point','main','about','read'].includes(w))){
+      return sources.map(s=>localSummarize((s.text||'')+' '+(s.note||''),s.name)).join('\n\n');
+    }
+    return 'I searched your '+sources.length+' active source(s) but could not find a direct match for that question. Try asking with keywords from the file, or add a Gemini API key in Assistant Settings for deeper reasoning and image reading.';
+  }
+  const top=hits.slice(0,4);
+  const cites=[...new Set(top.map(t=>t.source))];
+  return 'From your active sources:\n\n'+top.map(t=>'• '+t.text+' ['+t.source+']').join('\n')+'\n\nSources used: '+cites.join(', ');
+}
+const ready=()=>!S.dbError&&(S.backend==='local'||(S.backend==='cloud'&&S.loaded));
+
+/* ---------- storage ---------- */
+function persistLocal(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({cards:S.cards,days:S.days,sources:S.sources,aiChat:S.aiChat.slice(-40),profile:S.profile}));lsFail=false;}
+  catch(e){lsFail=true;}
+}
+function loadLocal(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      const o=JSON.parse(raw);
+      S.cards=Array.isArray(o.cards)?o.cards:[];
+      S.days=o.days&&typeof o.days==='object'?o.days:{};
+      S.sources=Array.isArray(o.sources)?o.sources:[];
+      S.aiChat=Array.isArray(o.aiChat)?o.aiChat:[];
+      S.profile={exams:[],geminiKey:'',aiLang:'bi',strictSource:true,theme:'',blurMode:false,ghRepo:'mohammadbshar644-dot/med-study-desk',ghBranch:'main',ghPath:'med-study-desk-data.json',ghToken:'',...(o.profile||{})};
+    }
+    localStorage.setItem(LS_KEY+'.probe','1');localStorage.removeItem(LS_KEY+'.probe');lsFail=false;
+  }catch(e){lsFail=true;}
+  S.backend='local';S.loaded=true;S.dbError=null;
+}
+let chain=Promise.resolve();
+function enq(fn){chain=chain.then(fn).then(()=>{if(S.writeErr){S.writeErr=null;refreshAll();}},e=>{S.writeErr=(e&&e.code)||'error';refreshAll();});}
+async function initStore(){
+  let db=null,user=null,id=null;
+  try{
+    if(window.claude&&window.claude.use){
+      const r=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+      db=r[0];user=r[1];
+    }
+  }catch(e){}
+  try{id=user?await user.id():null;}catch(e){id=null;}
+  if(!db||!id){loadLocal();refreshAll();return;}
+  const prof=db.doc('data/users/'+id+'/profile');
+  refs={prof,cards:prof.collection('cards'),days:prof.collection('days')};
+  S.backend='cloud';
+  const got={p:false,c:false,d:false};
+  const slow=setTimeout(()=>{if(!S.loaded){S.slow=true;refreshAll();}},10000);
+  const mark=(k,snap)=>{
+    if(!snap.metadata.fromCache)got[k]=true;
+    if(got.p&&got.c&&got.d&&!S.loaded){S.loaded=true;S.slow=false;clearTimeout(slow);}
+    refreshAll();
+  };
+  const onErr=e=>{S.dbError=(e&&e.code)||'error';clearTimeout(slow);refreshAll();};
+  refs.prof.onSnapshot(s=>{S.profile={exams:[],...(s.exists?s.data():{})};mark('p',s);},onErr);
+  refs.cards.onSnapshot(q=>{S.cards=q.docs.map(d=>({...d.data(),id:d.id}));mark('c',q);},onErr);
+  refs.days.onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data();});S.days=o;mark('d',q);},onErr);
+  refreshAll();
+}
+function putCard(c){
+  const i=S.cards.findIndex(x=>x.id===c.id);
+  if(i<0)S.cards.push(c);else S.cards[i]=c;
+  if(S.backend==='cloud')enq(()=>refs.cards.doc(c.id).set(c));else persistLocal();
+  refreshAll();
+}
+function addCards(list){
+  list.forEach(c=>{S.cards.push(c);if(S.backend==='cloud')enq(()=>refs.cards.doc(c.id).set(c));});
+  if(S.backend!=='cloud')persistLocal();
+  refreshAll();
+}
+function delCard(id){
+  S.cards=S.cards.filter(c=>c.id!==id);
+  if(S.backend==='cloud')enq(()=>refs.cards.doc(id).delete());else persistLocal();
+  refreshAll();
+}
+function saveProfile(){
+  const p={...S.profile};
+  if(S.backend==='cloud')enq(()=>refs.prof.set(p));else persistLocal();
+  refreshAll();
+}
+function putSource(srcItem){
+  const i=S.sources.findIndex(x=>x.id===srcItem.id);
+  if(i<0)S.sources.unshift(srcItem);else S.sources[i]=srcItem;
+  persistLocal();
+  refreshAll();
+}
+function delSource(id){
+  S.sources=S.sources.filter(x=>x.id!==id);
+  persistLocal();
+  refreshAll();
+}
+function activeSources(){return S.sources.filter(s=>s.active!==false);}
+function getSourcesContext(maxChars=14000){
+  const act=activeSources();
+  if(!act.length)return '';
+  let out='',used=0;
+  for(const s of act){
+    const body=(s.summary?s.summary+'\n':'')+(s.text||'');
+    const chunk='[Source: '+s.name+' ('+s.subject+', '+s.kind+')]\n'+(body.trim()||'(Image without extracted text — user note: '+(s.note||'none')+')')+'\n\n';
+    if(used+chunk.length>maxChars){
+      const rem=maxChars-used;
+      if(rem>120)out+=chunk.slice(0,rem)+'…\n';
+      break;
+    }
+    out+=chunk;used+=chunk.length;
+  }
+  return out.trim();
+}
+function bumpDay(d){
+  const k=today();
+  const cur=S.days[k]||{date:k,minutes:0,reviews:0};
+  const nx={...cur,date:k,minutes:(cur.minutes||0)+(d.minutes||0),reviews:(cur.reviews||0)+(d.reviews||0)};
+  if(d.subject&&d.minutes){nx.subj={...(cur.subj||{})};nx.subj[d.subject]=(nx.subj[d.subject]||0)+d.minutes;}
+  S.days[k]=nx;
+  if(S.backend==='cloud')enq(()=>refs.days.doc(k).set(nx));else persistLocal();
+  refreshAll();
+}
+
+/* ---------- spaced repetition ---------- */
+const newCard=(front,back,subject,lecture='General')=>({id:newId(),front,back,subject,lecture:lecture||'General',ease:2.5,interval:0,reps:0,lapses:0,due:today(),created:today(),last:null});
+function nextState(c,r){
+  let ease=c.ease||2.5,interval=c.interval||0,reps=c.reps||0,lapses=c.lapses||0;
+  if(r===1){lapses++;reps=0;interval=0;ease=Math.max(1.3,ease-0.2);}
+  else if(r===2){interval=Math.max(1,Math.round(Math.max(interval,1)*1.2));ease=Math.max(1.3,ease-0.15);reps++;}
+  else if(r===3){interval=reps===0?1:reps===1?3:Math.max(interval+1,Math.round(interval*ease));reps++;}
+  else{interval=reps===0?4:Math.max(interval+2,Math.round(interval*ease*1.3));ease=ease+0.15;reps++;}
+  return {ease,interval,reps,lapses,due:addDays(today(),interval),last:today()};
+}
+const ivl=d=>d<=0?'now':d<30?d+'d':d<365?Math.round(d/30)+'mo':(d/365).toFixed(1)+'y';
+const dueCards=deck=>S.cards.filter(c=>c.due<=today()&&(!deck||deck==='All'||c.subject===deck));
+function streak(){
+  const act=k=>{const x=S.days[k];return !!x&&((x.minutes||0)>0||(x.reviews||0)>0);};
+  let d=today(),n=0;
+  if(!act(d))d=addDays(d,-1);
+  while(act(d)){n++;d=addDays(d,-1);}
+  return n;
+}
+
+/* ---------- Claude (sample) ---------- */
+async function initAI(){
+  try{
+    const fn=window.claude&&window.claude.use?await window.claude.use('sample'):null;
+    if(fn){AI.fn=fn;AI.state='ok';}else AI.state='off';
+  }catch(e){AI.state='off';}
+  refreshAll();
+}
+const PERMANENT=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+function aiMsg(e){
+  const c=e&&e.code;
+  if(PERMANENT.includes(c)){AI.state='off';return 'Claude is not available for this page, so this feature is turned off.';}
+  if(c==='rate_limited')return e.reason==='usage_limit'?'You have reached your Claude usage limit for now. Try again later.':'Too many requests in a row. Wait a minute, then try again.';
+  if(c==='invalid_json'||c==='empty_completion'||c==='refused')return 'Claude did not return something usable. Try again, or shorten the input.';
+  if(c==='prompt_too_large')return 'That input is too long. Paste a shorter passage.';
+  return 'The connection to Claude dropped. Try again.';
+}
+const aiOff=()=>h('p',{class:'note'},AI.state==='pending'?'Checking whether Claude is available…':'This feature needs Claude, which is not available in this view.');
+
+/* ---------- shared UI bits ---------- */
+function bars(vals,keys,unit){
+  const max=Math.max(1,...vals);
+  return h('div',{class:'bars',role:'img','aria-label':unit+' per day, last '+vals.length+' days'},
+    vals.map((v,i)=>{
+      const f=h('i');f.style.height=(v?Math.max(8,Math.round(v/max*100)):3)+'%';
+      return h('div',{class:'bar'+(i===vals.length-1?' today':''),title:keys[i]+': '+v+' '+unit},f);
+    }));
+}
+function sub(el,children){el.replaceChildren(...[].concat(children).flat().filter(Boolean));}
+
+/* ---------- Today ---------- */
+function buildToday(){
+  const el=h('section',{class:'view',hidden:true});
+  const heroLeft=h('div',{});
+  const monitor=h('div',{class:'monitor'});
+  const exList=h('div',{class:'list'});
+  const exName=h('input',{id:'exName',type:'text',maxlength:'60',placeholder:'e.g. Cardiology block exam','aria-label':'Exam name'});
+  const exDate=h('input',{id:'exDate',type:'date','aria-label':'Exam date'});
+  const exAdd=h('button',{class:'btn',type:'button',onclick:()=>{
+    const n=exName.value.trim(),d=exDate.value;
+    if(!n||!d)return;
+    S.profile.exams=[...(S.profile.exams||[]),{id:newId(),name:n,date:d}];
+    exName.value='';exDate.value='';saveProfile();
+  }},'Add exam');
+  const subjList=h('div');
+  const charts=h('div',{class:'charts'});
+  el.append(h('div',{class:'hero'},heroLeft,monitor),
+    h('div',{class:'grid2'},
+      h('div',{class:'panel'},h('h2',{},'Exam countdown'),exList,
+        h('div',{class:'formrow three',style:'margin-top:14px'},
+          h('label',{class:'field'},h('span',{},'Exam'),exName),
+          h('label',{class:'field'},h('span',{},'Date'),exDate),exAdd)),
+      h('div',{class:'panel'},h('h2',{},'By subject'),subjList)),
+    h('div',{class:'panel'},h('h2',{},'Last 14 days'),charts));
+  const tile=(l,v)=>h('div',{class:'m-tile'},h('span',{},l),h('b',{},String(v)));
+  V.today={el,refresh(){
+    const t=today(),day=S.days[t]||{},due=dueCards().length,actSrc=activeSources().length;
+    let headline,subCopy,primaryBtn,secondaryBtn;
+    if(!S.cards.length){
+      headline=h('h2',{class:'hero-title'},h('span',{class:'grad-text'},'Smart study'),h('br'), 'for medical exams');
+      subCopy='Upload your lecture PDFs, slides, and diagrams as active sources, build spaced-repetition cards, and drill clinical vignettes.';
+      primaryBtn=h('button',{class:'btn primary',type:'button',onclick:()=>addCards(STARTER.map(s=>newCard(s[1],s[2],s[0])))},'Load starter deck');
+      secondaryBtn=h('button',{class:'btn',type:'button',onclick:()=>go('sources')},'Add files & pics');
+    }else if(due>0){
+      headline=h('h2',{class:'hero-title'},h('span',{class:'grad-text'},due+(due===1?' card':' cards')+' due'),h('br'),'ready for review');
+      subCopy='Estimated '+Math.max(1,Math.round(due*0.5))+' min session. Your active sources and AI assistant are synced and ready.';
+      primaryBtn=h('button',{class:'btn primary',type:'button',onclick:()=>{buildQueue();go('review');}},'Start review');
+      secondaryBtn=h('button',{class:'btn',type:'button',onclick:()=>go('sources')},'Open Sources');
+    }else{
+      const nd=S.cards.map(c=>c.due).filter(d=>d>t).sort()[0];
+      headline=h('h2',{class:'hero-title'},h('span',{class:'grad-text'},'All caught up'),h('br'),'for today');
+      subCopy=nd?'Next scheduled cards arrive in '+ivl(daysBetween(t,nd))+'. Use the extra time to upload new lecture sources or take a quiz.':'Add new cards or upload lecture files to keep building your deck.';
+      primaryBtn=h('button',{class:'btn primary',type:'button',onclick:()=>go('quiz')},'Take a quiz');
+      secondaryBtn=h('button',{class:'btn',type:'button',onclick:()=>go('cards')},'Add cards');
+    }
+    sub(heroLeft,[
+      headline,
+      h('p',{class:'hero-sub'},subCopy),
+      h('div',{class:'actions'},primaryBtn,secondaryBtn),
+      h('div',{class:'hero-notes'},
+        h('span',{},'· '+S.cards.length+' total cards'),
+        h('span',{},'· '+actSrc+' active sources'),
+        h('span',{},'· '+streak()+'d streak'))
+    ]);
+    sub(monitor,[
+      h('div',{class:'monitor-top'},h('span',{},'LIVE STUDY MONITOR'),chip(aiMode()==='local'?'Local Reader':'AI Ready','acc')),
+      h('div',{class:'monitor-grid'},[tile('Due now',due),tile('Streak',streak()+'d'),tile('Minutes today',day.minutes||0),tile('Reviewed',day.reviews||0)]),
+      h('div',{class:'monitor-card'},
+        h('div',{},h('div',{style:'font:700 13px var(--font-head)'},actSrc?actSrc+' active source(s) loaded':'No sources loaded yet'),
+          h('div',{class:'note'},actSrc?'Available in Cards, Quiz & AI Assistant':'Upload PDFs or pics in Sources')),
+        h('button',{class:'btn sm primary',type:'button',onclick:()=>go('sources')},'Sources'))
+    ]);
+    const ex=[...(S.profile.exams||[])].sort((a,b)=>a.date<b.date?-1:1);
+    const rows=[...ex.filter(e=>e.date>=t),...ex.filter(e=>e.date<t)].map(e=>{
+      const d=daysBetween(t,e.date);
+      const lab=d>1?d+' days':d===1?'Tomorrow':d===0?'Today':Math.abs(d)+'d ago';
+      return h('div',{class:'row'},
+        h('div',{},h('div',{class:'t'},e.name),h('div',{class:'s'},fmtDate(e.date))),
+        h('div',{class:'actions'},chip(lab,d<0?'':d<=3?'bad':d<=14?'warn':'acc'),
+          h('button',{class:'btn sm',type:'button','aria-label':'Remove '+e.name,onclick:()=>{S.profile.exams=S.profile.exams.filter(x=>x.id!==e.id);saveProfile();}},'✕')));
+    });
+    sub(exList,rows.length?rows:h('p',{class:'note'},'No exams yet. Add one to see how many days you have left.'));
+    const by={};
+    S.cards.forEach(c=>{const o=by[c.subject]||(by[c.subject]={n:0,due:0,mature:0});o.n++;if(c.due<=t)o.due++;if((c.interval||0)>=21)o.mature++;});
+    const names=Object.keys(by).sort((a,b)=>by[b].due-by[a].due||a.localeCompare(b));
+    sub(subjList,names.length?[...names.map(n=>{
+      const o=by[n],m=h('div',{class:'meter',title:o.mature+' of '+o.n+' cards at a 21 day interval or longer'},h('i'));
+      m.firstChild.style.width=Math.round(o.mature/o.n*100)+'%';
+      return h('div',{class:'srow'},h('span',{},n),m,h('span',{class:'n'},o.due+' due / '+o.n));
+    }),h('p',{class:'note',style:'margin-top:8px'},'The bar fills as cards reach a 21 day interval.')]:h('p',{class:'note'},'Subjects appear once you add cards.'));
+    const keys=[],rv=[],mn=[],lb=[];
+    for(let i=13;i>=0;i--){
+      const k=addDays(t,-i),x=S.days[k]||{};
+      keys.push(fmtDate(k));rv.push(x.reviews||0);mn.push(x.minutes||0);
+      const [y,m,d]=parts(k);lb.push(new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'narrow'}));
+    }
+    const axis=h('div',{class:'axis'},lb.map(l=>h('span',{},l)));
+    const cols=[];
+    for(let w=11;w>=0;w--){
+      const cells=[];
+      for(let d=6;d>=0;d--){
+        const k=addDays(t,-(w*7+d)),x=S.days[k]||{};
+        const score=(x.reviews||0)+(x.minutes||0);
+        const lvl=score===0?0:score<10?1:score<25?2:score<50?3:4;
+        cells.push(h('div',{class:'hm-cell','data-lvl':lvl,title:fmtDate(k)+': '+(x.reviews||0)+' cards, '+(x.minutes||0)+' min'}));
+      }
+      cols.push(h('div',{class:'hm-col'},cells));
+    }
+    const hmWrap=h('div',{},
+      h('div',{class:'eyebrow'},'12-week study heatmap'),
+      h('div',{class:'heatmap'},cols),
+      h('div',{class:'hm-legend'},h('span',{},'84 days'),h('div',{class:'hm-dots'},h('span',{},'Less'),[0,1,2,3,4].map(l=>{const i=h('i',{'data-lvl':l,class:'hm-cell'});return i;}),h('span',{},'More'))));
+    sub(charts,[hmWrap,
+      h('div',{},h('div',{class:'eyebrow',style:'margin-bottom:6px'},'Cards reviewed (14d)'),bars(rv,keys,'cards'),axis),
+      h('div',{},h('div',{class:'eyebrow',style:'margin-bottom:6px'},'Minutes focused (14d)'),bars(mn,keys,'min'),h('div',{class:'axis'},lb.map(l=>h('span',{},l))))]);
+  }};
+  return el;
+}
+
+/* ---------- Review ---------- */
+const R={queue:[],shown:false,reviewed:0,again:0,deck:'All',explain:'',explainFor:null,ctl:null};
+function buildQueue(){
+  R.built=true;
+  R.queue=dueCards(R.deck).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0).slice(0,60).map(c=>c.id);
+  R.shown=false;R.explain='';R.explainFor=null;
+  if(V.review)V.review.refresh();
+}
+function rate(r){
+  const c=S.cards.find(x=>x.id===R.queue[0]);
+  if(!c)return;
+  if(R.ctl)R.ctl.abort();
+  const ns=nextState(c,r);
+  R.queue.shift();R.reviewed++;
+  if(r===1){R.again++;R.queue.splice(Math.min(3,R.queue.length),0,c.id);}
+  R.shown=false;R.explain='';R.explainFor=null;
+  putCard({...c,...ns});
+  bumpDay({reviews:1});
+}
+async function explainCard(c,box,btn){
+  if(!AI.fn)return;
+  if(R.ctl)R.ctl.abort();
+  const ctl=new AbortController();R.ctl=ctl;R.explainFor=c.id;R.explain='Thinking…';box.textContent=R.explain;box.hidden=false;btn.disabled=true;
+  try{
+    await AI.fn('A medical student is reviewing this flashcard.\n'+aiPrefRules()+'\nSubject: '+c.subject+'\nFront: '+c.front+'\nBack: '+c.back+'\n\nIn under 90 words, give one memory hook (a mnemonic or a vivid image) and one clinical pearl that helps this fact stick. Plain text, no headings, no bullet symbols.',
+      {signal:ctl.signal,onText:({text})=>{R.explain=text;if(R.box){R.box.hidden=false;R.box.textContent=text;}}});
+  }catch(e){
+    if(e&&e.code==='cancelled')return;
+    R.explain=aiMsg(e);box.textContent=R.explain;
+  }finally{btn.disabled=false;}
+}
+function buildReview(){
+  const el=h('section',{class:'view',hidden:true});
+  const deck=h('select',{id:'deckSel','aria-label':'Subject to review'});
+  deck.addEventListener('change',()=>{R.deck=deck.value;R.reviewed=0;R.again=0;buildQueue();});
+  const body=h('div',{class:'stack'});
+  el.append(h('div',{class:'formrow'},h('label',{class:'field'},h('span',{},'Subject'),deck),h('span',{class:'note small'},'Keys: Space shows the answer, 1-4 rates it.')),body);
+  let deckKey='';
+  V.review={el,refresh(){
+    const subs=['All',...new Set(S.cards.map(c=>c.subject))];
+    const key=subs.join('|');
+    if(key!==deckKey){deckKey=key;if(!subs.includes(R.deck))R.deck='All';sub(deck,subs.map(s=>h('option',{value:s},s==='All'?'All subjects':s)));}
+    deck.value=R.deck;
+    R.queue=R.queue.filter(id=>S.cards.some(c=>c.id===id));
+    if(!S.cards.length){
+      sub(body,h('div',{class:'panel'},h('p',{style:'margin-top:0'},'No cards yet.'),h('div',{class:'actions'},
+        h('button',{class:'btn primary',type:'button',onclick:()=>addCards(STARTER.map(s=>newCard(s[1],s[2],s[0])))},'Load starter deck'),
+        h('button',{class:'btn',type:'button',onclick:()=>go('cards')},'Write a card'))));
+      return;
+    }
+    if(!R.queue.length){
+      const pct=R.reviewed?Math.round((R.reviewed-R.again)/R.reviewed*100):0;
+      sub(body,h('div',{class:'panel stack'},
+        h('h2',{style:'margin:0'},R.reviewed?'Session complete':'All caught up'),
+        R.reviewed?h('p',{style:'margin:0'},'You reviewed '+R.reviewed+' cards and recalled '+pct+'% on the first try.'):h('p',{style:'margin:0'},'No cards are due in this subject.'),
+        h('div',{class:'actions'},h('button',{class:'btn',type:'button',onclick:()=>{R.reviewed=0;R.again=0;buildQueue();}},'Check for due cards'),h('button',{class:'btn',type:'button',onclick:()=>go('cards')},'Add cards'))));
+      return;
+    }
+    const c=S.cards.find(x=>x.id===R.queue[0]);
+    const kids=[h('div',{class:'rmeta'},chip(c.subject,'acc'),h('span',{class:'eyebrow'},R.queue.length+' left')),h('div',{class:'q'},c.front)];
+    if(!R.shown){
+      kids.push(h('button',{class:'btn primary big',type:'button',onclick:()=>{R.shown=true;V.review.refresh();}},'Show answer'));
+    }else{
+      const box=h('div',{class:'explain',hidden:!R.explain},R.explain);
+      R.box=box;
+      const eb=h('button',{class:'btn sm',type:'button'},'Explain this card');
+      eb.addEventListener('click',()=>explainCard(c,box,eb));
+      kids.push(h('div',{class:'a'},c.back));
+      if(AI.state==='ok')kids.push(h('div',{class:'actions'},eb));
+      kids.push(box);
+      kids.push(h('div',{class:'rates'},[['Again',1,'bad'],['Hard',2,'warn'],['Good',3,'good'],['Easy',4,'acc']].map(([n,r,cl])=>
+        h('button',{class:'rate '+cl,type:'button',onclick:()=>rate(r)},n,h('small',{},r===1?'1 · soon':r+' · '+ivl(nextState(c,r).interval))))));
+    }
+    sub(body,h('div',{class:'panel rcard'},kids));
+  }};
+  return el;
+}
+
+/* ---------- Cards ---------- */
+const G={busy:false,items:[],err:'',ctl:null};
+function buildCards(){
+  const el=h('section',{class:'view',hidden:true});
+  let editing=null,armed=null,armT=null;
+  const front=h('textarea',{id:'cFront',rows:'3',maxlength:'1000',placeholder:'Question or cue, for example: First-line drug for anaphylaxis?'});
+  const back=h('textarea',{id:'cBack',rows:'3',maxlength:'2000',placeholder:'Answer, with the buzzwords you want to recall'});
+  const subj=h('select',{id:'cSubj'},SUBJECTS.map(s=>h('option',{value:s},s)));
+  const lect=h('input',{id:'cLect',type:'text',maxlength:'60',placeholder:'Lecture name (optional, e.g. Wounds & Healing)'});
+  const msg=h('span',{class:'note',role:'status'});
+  const save=h('button',{class:'btn primary',type:'button'},'Add card');
+  const cancel=h('button',{class:'btn',type:'button',hidden:true},'Cancel edit');
+  const resetForm=()=>{editing=null;front.value='';back.value='';lect.value='';save.textContent='Add card';cancel.hidden=true;};
+  save.addEventListener('click',()=>{
+    const f=front.value.trim(),b=back.value.trim();
+    if(!f||!b){msg.textContent='Both sides need text.';return;}
+    const lv=lect.value.trim()||'General';
+    if(editing){const c=S.cards.find(x=>x.id===editing);if(c)putCard({...c,front:f,back:b,subject:subj.value,lecture:lv});msg.textContent='Updated.';}
+    else{putCard(newCard(f,b,subj.value,lv));msg.textContent='Added. '+(S.cards.length)+' cards in your deck.';}
+    resetForm();front.focus();
+  });
+  cancel.addEventListener('click',()=>{resetForm();msg.textContent='';});
+
+  const notes=h('textarea',{id:'gNotes',rows:'6',maxlength:'20000',placeholder:'Paste lecture notes or a textbook passage here…'});
+  const gUseSrc=h('input',{type:'checkbox',checked:true});
+  const gSrcLbl=h('span',{});
+  const gSubj=h('select',{id:'gSubj'},SUBJECTS.map(s=>h('option',{value:s},s)));
+  const gBtn=h('button',{class:'btn primary',type:'button'},'Write cards');
+  const gStop=h('button',{class:'btn',type:'button',hidden:true,onclick:()=>{if(G.ctl)G.ctl.abort();}},'Stop');
+  const gOut=h('div',{class:'gen'});
+  const gForm=h('div',{class:'stack'},
+    h('label',{class:'src-toggle'},gUseSrc,gSrcLbl),
+    h('label',{class:'field'},h('span',{},'Your notes (optional if using active sources)'),notes),
+    h('div',{class:'formrow'},h('label',{class:'field'},h('span',{},'Subject for the new cards'),gSubj),h('div',{class:'actions'},gBtn,gStop)),gOut);
+  gBtn.addEventListener('click',async()=>{
+    const srcText=gUseSrc.checked?getSourcesContext(16000):'';
+    const text=(notes.value.trim()+(srcText?'\n\n'+srcText:'')).trim();
+    if(G.busy)return;
+    if(text.length<40){G.err='Paste a longer passage or activate a file in the Sources tab.';renderGen();return;}
+    const mode=aiMode();
+    if(mode==='local'){
+      const sents=text.split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.length>25&&x.length<240);
+      G.items=sents.slice(0,8).map((s,idx)=>({front:'Key concept #'+(idx+1)+' ('+gSubj.value+'): '+s.slice(0,70)+(s.length>70?'…':''),back:s,on:true}));
+      G.err=G.items.length?'':'Could not extract cards from that text.';
+      renderGen();return;
+    }
+    const ctl=new AbortController();G.ctl=ctl;G.busy=true;G.err='';G.items=[];renderGen();
+    try{
+      const prompt='You are helping a medical student turn lecture notes into flashcards.\n'+aiPrefRules()+'\nSubject: '+gSubj.value+'\nWrite 6 to 12 flashcards covering the most testable facts in the notes below. One fact or concept per card. Each front is a short question or cue. Each back is concise: mechanism, classic presentation, key buzzwords, first-line treatment.\nReply with only a JSON array of objects shaped like {"front": string, "back": string}.\n\nNOTES:\n'+text.slice(0,20000);
+      let raw;
+      if(mode==='claude'){raw=await AI.fn.json(prompt,{signal:ctl.signal});}
+      else{
+        const txt=await callGeminiAPI(prompt,gUseSrc.checked?activeSources().filter(s=>s.kind==='image'):[]);
+        const m=txt.match(/\[[\s\S]*\]/);
+        raw=JSON.parse(m?m[0]:txt);
+      }
+      G.items=(Array.isArray(raw)?raw:[]).filter(x=>x&&typeof x.front==='string'&&typeof x.back==='string'&&x.front.trim()&&x.back.trim()).slice(0,15).map(x=>({front:x.front.trim(),back:x.back.trim(),on:true}));
+      if(!G.items.length)G.err='No usable cards came back. Try again.';
+    }catch(e){if(!(e&&e.code==='cancelled'))G.err=aiMsg(e);}
+    G.busy=false;G.ctl=null;renderGen();
+  });
+  function renderGen(){
+    const nAct=activeSources().length;
+    gSrcLbl.textContent='Include active Sources ('+nAct+')';
+    gBtn.disabled=G.busy;gStop.hidden=!G.busy;
+    const kids=[];
+    if(G.busy)kids.push(h('p',{class:'note'},'Reading your notes… this usually takes 15 to 40 seconds.'));
+    if(G.err)kids.push(h('p',{class:'err'},G.err));
+    if(G.items.length){
+      G.items.forEach(it=>{
+        const cb=h('input',{type:'checkbox','aria-label':'Include this card'});cb.checked=it.on;
+        cb.addEventListener('change',()=>{it.on=cb.checked;});
+        kids.push(h('label',{class:'gitem'},cb,h('div',{},h('div',{class:'t'},it.front),h('div',{class:'s'},it.back))));
+      });
+      kids.push(h('div',{class:'actions'},
+        h('button',{class:'btn primary',type:'button',onclick:()=>{
+          const pick=G.items.filter(i=>i.on);
+          if(!pick.length)return;
+          addCards(pick.map(i=>newCard(i.front,i.back,gSubj.value,lect.value.trim()||'General')));
+          msg.textContent='Added '+pick.length+' cards from your notes.';G.items=[];renderGen();
+        }},'Add selected cards'),
+        h('button',{class:'btn',type:'button',onclick:()=>{G.items=[];renderGen();}},'Discard')));
+    }
+    sub(gOut,kids);
+  }
+
+  const q=h('input',{id:'libQ',type:'search',placeholder:'Search cards','aria-label':'Search cards'});
+  const fs=h('select',{id:'libSubj','aria-label':'Filter by subject'});
+  const fl=h('select',{id:'libLect','aria-label':'Filter by lecture'});
+  const blurChk=h('input',{type:'checkbox',checked:!!S.profile.blurMode});
+  blurChk.addEventListener('change',()=>{S.profile.blurMode=blurChk.checked;saveProfile();});
+  const count=h('p',{class:'note'});
+  const list=h('div',{class:'list'});
+  let fsKey='';
+  q.addEventListener('input',()=>V.cards.refresh());fs.addEventListener('change',()=>V.cards.refresh());fl.addEventListener('change',()=>V.cards.refresh());
+
+  el.append(
+    h('div',{class:'split-desk'},
+      h('div',{class:'stack'},
+        h('div',{class:'panel stack'},h('h2',{style:'margin:0'},'New card'),
+          h('label',{class:'field'},h('span',{},'Front'),front),
+          h('label',{class:'field'},h('span',{},'Back'),back),
+          h('div',{class:'grid2'},h('label',{class:'field'},h('span',{},'Subject'),subj),h('label',{class:'field'},h('span',{},'Lecture'),lect)),
+          h('div',{class:'actions'},save,cancel),msg),
+        h('div',{class:'panel stack'},h('h2',{style:'margin:0'},'Make cards from your notes'),
+          h('div',{id:'genWrap'}),gForm)),
+      h('div',{class:'panel'},h('div',{class:'cta',style:'margin-bottom:10px'},h('h2',{style:'margin:0'},'Your cards'),h('label',{class:'src-toggle'},blurChk,h('span',{},'Blur answers to memorize'))),
+        h('div',{class:'grid2',style:'margin-bottom:10px'},h('label',{class:'field'},h('span',{},'Search'),q),h('div',{class:'grid2'},h('label',{class:'field'},h('span',{},'Subject'),fs),h('label',{class:'field'},h('span',{},'Lecture'),fl))),
+        count,list)));
+  const genWrap=el.querySelector('#genWrap');
+  V.cards={el,refresh(){
+    genWrap.replaceChildren();gForm.hidden=false;
+    renderGen();
+    const subs=['All',...new Set(S.cards.map(c=>c.subject))];
+    const key=subs.join('|');
+    if(key!==fsKey){const cur=fs.value;fsKey=key;sub(fs,subs.map(s=>h('option',{value:s},s==='All'?'All subjects':s)));fs.value=subs.includes(cur)?cur:'All';}
+    const lects=['All',...new Set(S.cards.map(c=>c.lecture||'General'))];
+    const curL=fl.value||'All';
+    sub(fl,lects.map(l=>h('option',{value:l},l==='All'?'All lectures':l)));
+    fl.value=lects.includes(curL)?curL:'All';
+    blurChk.checked=!!S.profile.blurMode;
+    const term=q.value.trim().toLowerCase(),f=fs.value||'All',lf=fl.value||'All';
+    const all=S.cards.filter(c=>(f==='All'||c.subject===f)&&(lf==='All'||(c.lecture||'General')===lf)&&(!term||(c.front+' '+c.back+' '+(c.lecture||'')).toLowerCase().includes(term)));
+    count.textContent=all.length+(all.length===1?' card':' cards')+(all.length>100?', showing the first 100':'');
+    const t=today();
+    sub(list,all.slice(0,100).map(c=>{
+      const d=daysBetween(t,c.due);
+      const status=!c.last?'new':d<=0?'due now':'in '+ivl(d);
+      const del=h('button',{class:'btn sm danger',type:'button'},armed===c.id?'Sure?':'Delete');
+      del.addEventListener('click',()=>{
+        if(armed===c.id){clearTimeout(armT);armed=null;delCard(c.id);}
+        else{armed=c.id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;V.cards.refresh();},3000);V.cards.refresh();}
+      });
+      const backEl=h('div',{class:'s'+(S.profile.blurMode?' blur-ans':''),dir:'auto',onclick:e=>{if(S.profile.blurMode)e.currentTarget.classList.toggle('revealed');}},c.back);
+      return h('div',{class:'row'},
+        h('div',{},h('div',{class:'t',dir:'auto'},c.front),backEl,h('div',{style:'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap'},chip(c.subject,'acc'),c.lecture&&c.lecture!=='General'?chip(c.lecture):null,chip(status,!c.last?'':d<=0?'warn':''))),
+        h('div',{class:'actions'},h('button',{class:'btn sm',type:'button',onclick:()=>{
+          editing=c.id;front.value=c.front;back.value=c.back;subj.value=c.subject;lect.value=c.lecture||'General';save.textContent='Update card';cancel.hidden=false;msg.textContent='';front.focus();front.scrollIntoView({block:'center'});
+        }},'Edit'),del));
+    }));
+  }};
+  return el;
+}
+
+/* ---------- Quiz ---------- */
+const Q={phase:'setup',busy:false,items:[],i:0,picked:null,score:0,missed:[],err:'',saved:false,ctl:null,subject:'Clinical'};
+function normQ(x){
+  if(!x||typeof x.stem!=='string'||!x.stem.trim()||!Array.isArray(x.options))return null;
+  const opts=x.options.map(o=>String(o).trim());
+  const a=Number(x.answer);
+  if(opts.length<2||opts.length>6||opts.some(o=>!o)||!Number.isInteger(a)||a<0||a>=opts.length)return null;
+  return {stem:x.stem.trim(),options:opts,answer:a,explanation:typeof x.explanation==='string'?x.explanation.trim():''};
+}
+function buildQuiz(){
+  const el=h('section',{class:'view',hidden:true});
+  const qSubj=h('select',{id:'qSubj'},[h('option',{value:'Any subject'},'Any subject'),...SUBJECTS.map(s=>h('option',{value:s},s))]);
+  const qTopic=h('input',{id:'qTopic',type:'text',maxlength:'120',placeholder:'Optional, for example: heart failure'});
+  const qN=h('select',{id:'qN'},[5,10].map(n=>h('option',{value:n},n+' questions')));
+  const qUseSrc=h('input',{type:'checkbox',checked:true});
+  const qSrcLbl=h('span',{});
+  const go1=h('button',{class:'btn primary',type:'button'},'Write questions');
+  const stop=h('button',{class:'btn',type:'button',hidden:true,onclick:()=>{if(Q.ctl)Q.ctl.abort();}},'Stop');
+  const setupBody=h('div',{class:'stack'},
+    h('label',{class:'src-toggle'},qUseSrc,qSrcLbl),
+    h('div',{class:'grid2'},h('label',{class:'field'},h('span',{},'Subject'),qSubj),h('label',{class:'field'},h('span',{},'Topic'),qTopic)),
+    h('div',{class:'formrow'},h('label',{class:'field'},h('span',{},'Length'),qN),h('div',{class:'actions'},go1,stop)));
+  const setupWrap=h('div',{class:'panel stack'},h('h2',{style:'margin:0'},'Practice questions'),h('div',{id:'qAi'}),setupBody);
+  const out=h('div',{class:'stack'});
+  const aiNote=setupWrap.querySelector('#qAi');
+  go1.addEventListener('click',async()=>{
+    const mode=aiMode();
+    if(mode==='local'){Q.err='Practice MCQ generation needs Claude or a Gemini API key (set in Sources → AI Settings).';refreshQuiz();return;}
+    if(Q.busy)return;
+    const n=Number(qN.value)||5,subjSel=qSubj.value,topic=qTopic.value.trim();
+    const srcCtx=qUseSrc.checked?getSourcesContext(12000):'';
+    const focus=topic?topic+(subjSel!=='Any subject'?' ('+subjSel+')':''):(subjSel!=='Any subject'?subjSel:'a broad mix of preclinical medical sciences');
+    Q.subject=subjSel==='Any subject'?'Clinical':subjSel;
+    const ctl=new AbortController();Q.ctl=ctl;Q.busy=true;Q.err='';Q.phase='setup';Q.items=[];Q.saved=false;refreshQuiz();
+    try{
+      const prompt='You write practice questions for a medical student.\n'+aiPrefRules()+'\nWrite '+n+' single-best-answer multiple-choice questions on: '+focus+'.'+(srcCtx?'\nACTIVE UPLOADED SOURCES:\n'+srcCtx:'')+'\nEach question is a short clinical vignette or mechanism question followed by one question. Give exactly 5 answer options with only one correct answer. Distractors must be plausible. Vary which position holds the correct answer.\nReply with only a JSON array of objects with these fields: "stem" (string), "options" (array of 5 strings, without letter prefixes), "answer" (number, index 0 to 4 of the correct option), "explanation" (2 to 3 sentences explaining why the answer is right and why the most tempting distractor is wrong, citing [Source / Page] if sources were provided).';
+      let raw;
+      if(mode==='claude'){raw=await AI.fn.json(prompt,{signal:ctl.signal});}
+      else{
+        const txt=await callGeminiAPI(prompt,qUseSrc.checked?activeSources().filter(s=>s.kind==='image'):[]);
+        const m=txt.match(/\[[\s\S]*\]/);
+        raw=JSON.parse(m?m[0]:txt);
+      }
+      Q.items=(Array.isArray(raw)?raw:[]).map(normQ).filter(Boolean).slice(0,n);
+      if(Q.items.length){Q.phase='run';Q.i=0;Q.picked=null;Q.score=0;Q.missed=[];}
+      else Q.err='No usable questions came back. Try again.';
+    }catch(e){if(!(e&&e.code==='cancelled'))Q.err=aiMsg(e);}
+    Q.busy=false;Q.ctl=null;refreshQuiz();
+  });
+  function refreshQuiz(){
+    const nAct=activeSources().length;
+    qSrcLbl.textContent='Ground in active Sources ('+nAct+')';
+    if(aiMode()!=='local'){aiNote.replaceChildren();setupBody.hidden=false;}else{sub(aiNote,h('p',{class:'note'},'Add a Gemini API key in Sources → AI Settings (or open in Claude) to generate clinical vignette MCQs.'));setupBody.hidden=false;}
+    go1.disabled=Q.busy;stop.hidden=!Q.busy;
+    const kids=[];
+    if(Q.busy)kids.push(h('div',{class:'panel'},h('p',{class:'note',style:'margin:0'},'Writing your questions… this usually takes 20 to 60 seconds.')));
+    if(Q.err)kids.push(h('p',{class:'err'},Q.err));
+    if(Q.phase==='run'&&Q.items.length){
+      const it=Q.items[Q.i];
+      const opts=it.options.map((o,idx)=>{
+        const b=h('button',{class:'opt'+(Q.picked!==null?(idx===it.answer?' right':idx===Q.picked?' wrong':''):''),type:'button',disabled:Q.picked!==null},h('b',{},String.fromCharCode(65+idx)),h('span',{},o));
+        b.addEventListener('click',()=>{if(Q.picked!==null)return;Q.picked=idx;if(idx===it.answer)Q.score++;else Q.missed.push(it);refreshQuiz();});
+        return b;
+      });
+      const last=Q.i===Q.items.length-1;
+      kids.push(h('div',{class:'panel stack'},
+        h('div',{class:'rmeta'},h('span',{class:'eyebrow'},'Question '+(Q.i+1)+' of '+Q.items.length),chip(Q.score+' correct','good')),
+        h('div',{class:'vig'},it.stem),h('div',{class:'stack',style:'gap:8px'},opts),
+        Q.picked!==null?h('div',{class:'stack'},
+          h('div',{class:'explain'},(Q.picked===it.answer?'Correct. ':'Not quite. The answer is '+String.fromCharCode(65+it.answer)+'. ')+it.explanation),
+          h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>{if(last){Q.phase='done';}else{Q.i++;}Q.picked=null;refreshQuiz();}},last?'See results':'Next question'))):null));
+    }
+    if(Q.phase==='done'){
+      const n=Q.items.length;
+      kids.push(h('div',{class:'panel stack'},
+        h('span',{class:'eyebrow'},'Result'),h('div',{class:'score'},Q.score+' / '+n),
+        Q.missed.length?h('p',{class:'note'},'You missed '+Q.missed.length+'. Turn them into cards to see them again on a schedule.'):h('p',{class:'note'},'No misses this round.'),
+        h('div',{class:'actions'},
+          Q.missed.length?h('button',{class:'btn primary',type:'button',disabled:Q.saved,onclick:()=>{
+            addCards(Q.missed.map(m=>newCard(m.stem,'Answer: '+m.options[m.answer]+'\n\n'+m.explanation,Q.subject)));Q.saved=true;refreshQuiz();
+          }},Q.saved?'Saved to your deck':'Save missed as cards'):null,
+          h('button',{class:'btn',type:'button',onclick:()=>{Q.phase='setup';Q.items=[];refreshQuiz();}},'New quiz'))));
+    }
+    sub(out,kids);
+  }
+  el.append(setupWrap,out);
+  V.quiz={el,refresh:refreshQuiz};
+  return el;
+}
+
+/* ---------- Sources & AI Assistant ---------- */
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onerror=()=>reject(new Error('Could not read image'));
+    r.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>resolve(r.result);
+      img.onload=()=>{
+        const max=1200;
+        let w=img.width,h2=img.height;
+        if(w>max||h2>max){const sc=Math.min(max/w,max/h2);w=Math.round(w*sc);h2=Math.round(h2*sc);}
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h2;
+        cv.getContext('2d').drawImage(img,0,0,w,h2);
+        resolve(cv.toDataURL('image/jpeg',0.78));
+      };
+      img.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+async function extractPdfText(file){
+  const buf=await file.arrayBuffer();
+  if(window.pdfjsLib){
+    try{
+      if(!window.pdfjsLib.GlobalWorkerOptions.workerSrc){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const pdf=await window.pdfjsLib.getDocument({data:buf}).promise;
+      let out=[];
+      const lim=Math.min(pdf.numPages,40);
+      for(let p=1;p<=lim;p++){
+        const page=await pdf.getPage(p);
+        const tc=await page.getTextContent();
+        const line=tc.items.map(it=>it.str).join(' ').replace(/\s+/g,' ').trim();
+        if(line)out.push('[Page '+p+'] '+line);
+      }
+      if(pdf.numPages>40)out.push('… ('+(pdf.numPages-40)+' more pages)');
+      if(out.length)return out.join('\n\n');
+    }catch(e){}
+  }
+  const raw=new TextDecoder('latin1').decode(buf);
+  const matches=raw.match(/\(([^()]{3,120})\)/g)||[];
+  const txt=matches.map(m=>m.slice(1,-1).replace(/\\n/g,' ')).join(' ').replace(/\s+/g,' ').trim();
+  return txt.slice(0,25000);
+}
+async function ingestFile(file,subject){
+  const name=file.name||'Untitled';
+  const type=file.type||'';
+  if(type.startsWith('image/')||/\.(png|jpe?g|webp|gif)$/i.test(name)){
+    const dataUrl=await compressImage(file);
+    return {id:newId(),name,kind:'image',mime:type||'image/jpeg',size:file.size||0,subject,text:'',note:'',summary:'',dataUrl,active:true,addedAt:today()};
+  }
+  if(type==='application/pdf'||/\.pdf$/i.test(name)){
+    const text=await extractPdfText(file);
+    return {id:newId(),name,kind:'pdf',mime:'application/pdf',size:file.size||0,subject,text:text.slice(0,40000),note:'',summary:'',dataUrl:'',active:true,addedAt:today()};
+  }
+  let text=await file.text();
+  if(/\.html?$/i.test(name))text=text.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  return {id:newId(),name,kind:'text',mime:type||'text/plain',size:file.size||text.length,subject,text:text.slice(0,40000),note:'',summary:'',dataUrl:'',active:true,addedAt:today()};
+}
+function buildSources(){
+  const el=h('section',{class:'view',hidden:true});
+  let inspecting=null,armed=null,armT=null,aiBusy=false,showKey=false;
+  const srcSubj=h('select',{id:'srcSubj'},SUBJECTS.map(s=>h('option',{value:s},s)));
+  const fileIn=h('input',{id:'srcFile',type:'file',multiple:true,accept:'image/*,.pdf,.txt,.md,.csv,.json,.html',hidden:true});
+  const dropMsg=h('span',{class:'note'},'Drop PDFs, lecture notes (.txt/.md), or pics (slides, diagrams, handwritten notes) here');
+  const pickBtn=h('button',{class:'btn primary',type:'button',onclick:e=>{e.stopPropagation();fileIn.click();}},'Add files or pics');
+  const pasteBtn=h('button',{class:'btn',type:'button',onclick:async e=>{
+    e.stopPropagation();
+    try{
+      if(navigator.clipboard&&navigator.clipboard.read){
+        const items=await navigator.clipboard.read();
+        for(const item of items){
+          const imgType=item.types.find(t=>t.startsWith('image/'));
+          if(imgType){
+            const blob=await item.getType(imgType);
+            const itemObj=await ingestFile(new File([blob],'Pasted image '+(S.sources.length+1)+'.png',{type:imgType}),srcSubj.value);
+            putSource(itemObj);
+            if(aiMode()!=='local')analyzeOne(itemObj);
+            return;
+          }
+        }
+      }
+      const txt=await navigator.clipboard.readText();
+      if(txt&&txt.trim()){
+        putSource({id:newId(),name:'Pasted note '+(S.sources.length+1),kind:'text',mime:'text/plain',size:txt.length,subject:srcSubj.value,text:txt.trim().slice(0,40000),note:'',summary:'',dataUrl:'',active:true,addedAt:today()});
+      }else{upStatus.textContent='Clipboard is empty.';}
+    }catch(err){upStatus.textContent='Use Ctrl+V anywhere on this tab, or choose a file.';}
+  }},'Paste from clipboard');
+  const upStatus=h('span',{class:'note',role:'status'});
+  const dz=h('div',{class:'dropzone',tabindex:'0',onclick:()=>fileIn.click()},
+    h('strong',{},'Add study sources & pics'),dropMsg,
+    h('div',{class:'actions'},pickBtn,pasteBtn),fileIn);
+
+  async function handleFiles(files){
+    if(!files||!files.length)return;
+    upStatus.textContent='Reading '+files.length+' file(s)…';
+    let added=0;
+    for(const f of Array.from(files)){
+      try{
+        const item=await ingestFile(f,srcSubj.value);
+        putSource(item);
+        added++;
+        if(aiMode()!=='local')analyzeOne(item);
+      }catch(e){upStatus.textContent='Could not read '+(f.name||'file')+'.';}
+    }
+    if(added)upStatus.textContent='Added '+added+' source(s). Active sources are now used by Cards, Quiz, and the AI Assistant.';
+    fileIn.value='';
+  }
+  fileIn.addEventListener('change',()=>handleFiles(fileIn.files));
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles(e.dataTransfer.files);});
+
+  const srcList=h('div',{class:'list'});
+  const srcCount=h('span',{class:'chip acc'});
+
+  const modeChip=h('span',{class:'chip'});
+  const keyIn=h('input',{id:'gemKey',type:'password',placeholder:'Optional: paste Gemini API key for cloud vision & Q&A'});
+  keyIn.value=S.profile.geminiKey||'';
+  const keySave=h('button',{class:'btn sm primary',type:'button',onclick:()=>{S.profile.geminiKey=keyIn.value.trim();saveProfile();showKey=false;V.sources.refresh();}},'Save key');
+  const langSel=h('select',{id:'aiLangSel'},[h('option',{value:'bi'},'Arabic + English medical terms'),h('option',{value:'en'},'English only')]);
+  langSel.value=S.profile.aiLang||'bi';
+  langSel.addEventListener('change',()=>{S.profile.aiLang=langSel.value;saveProfile();});
+  const strictChk=h('input',{type:'checkbox',checked:S.profile.strictSource!==false});
+  strictChk.addEventListener('change',()=>{S.profile.strictSource=strictChk.checked;saveProfile();});
+  const keyBox=h('div',{class:'stack',hidden:true},
+    h('div',{class:'grid2'},
+      h('label',{class:'field'},h('span',{},'AI Explanation Language'),langSel),
+      h('label',{class:'src-toggle',style:'align-self:end;padding-bottom:8px'},strictChk,h('span',{},'Strict Lecture-Only + Citations'))),
+    h('div',{class:'formrow'},h('label',{class:'field'},h('span',{},'Gemini API key (stored only in this browser)'),keyIn),keySave));
+  const keyToggle=h('button',{class:'btn sm',type:'button',onclick:()=>{showKey=!showKey;keyBox.hidden=!showKey;}},'AI Settings');
+  const chatBox=h('div',{class:'ai-chat'});
+  const chatIn=h('input',{id:'aiQ',type:'text',placeholder:'Ask the assistant about your uploaded files or pics…'});
+  const sendBtn=h('button',{class:'btn primary',type:'button'},'Ask');
+  const clearBtn=h('button',{class:'btn sm',type:'button',onclick:()=>{S.aiChat=[];persistLocal();V.sources.refresh();}},'Clear');
+
+  async function analyzeOne(s){
+    const mode=aiMode();
+    if(mode==='local'){
+      const sum=s.kind==='image'?(s.note||'Image added. Add a note or a Gemini API key in AI Settings to read text inside images.'):localSummarize(s.text,s.name);
+      putSource({...s,summary:sum});
+      return;
+    }
+    try{
+      const prompt=s.kind==='image'
+        ?'You are a medical study assistant. '+aiPrefRules()+'Read and transcribe any text, labels, or key findings visible in this study image ('+s.name+', subject: '+s.subject+'), then give concise high-yield study takeaways.'
+        :'You are a medical study assistant. '+aiPrefRules()+'Summarize every key medical concept, mechanism, and testable fact from this file ('+s.name+', subject: '+s.subject+') clearly with bullet points.\n\nCONTENT:\n'+(s.text||'').slice(0,16000);
+      let resText='';
+      if(mode==='claude'){
+        await AI.fn(prompt,{onText:({text})=>{resText=text;}});
+      }else{
+        resText=await callGeminiAPI(prompt,s.kind==='image'?[s]:[]);
+      }
+      putSource({...s,summary:resText.trim()});
+    }catch(e){}
+  }
+
+  async function askAssistant(question){
+    const q=(question||chatIn.value).trim();
+    if(!q||aiBusy)return;
+    chatIn.value='';
+    const act=activeSources();
+    S.aiChat.push({role:'user',text:q});
+    if(!act.length){
+      S.aiChat.push({role:'bot',text:'No active sources are selected. Upload a file or pic above (and keep "Use as source" checked) so I can read it.'});
+      persistLocal();V.sources.refresh();return;
+    }
+    aiBusy=true;
+    S.aiChat.push({role:'bot',text:'Reading your '+act.length+' active source(s)…'});
+    V.sources.refresh();
+    const mode=aiMode();
+    let reply='';
+    try{
+      if(mode==='local'){
+        reply=localAnswer(q,act);
+      }else{
+        const ctx=getSourcesContext(16000);
+        const imgs=act.filter(s=>s.kind==='image').slice(0,4);
+        const prompt='You are a medical study assistant. '+aiPrefRules()+'Answer the student\'s question using the active uploaded study sources below. Cite the source filename and page number in brackets like [filename / Page #] when referencing facts.\n\nACTIVE SOURCES:\n'+ctx+'\n\nSTUDENT QUESTION: '+q;
+        if(mode==='claude'){
+          await AI.fn(prompt,{onText:({text})=>{reply=text;S.aiChat[S.aiChat.length-1].text=text;V.sources.refresh();}});
+        }else{
+          reply=await callGeminiAPI(prompt,imgs);
+        }
+      }
+    }catch(e){
+      reply='Could not reach the AI service ('+(e.message||'error')+'). Falling back to local search:\n\n'+localAnswer(q,act);
+    }
+    S.aiChat[S.aiChat.length-1].text=reply.trim();
+    aiBusy=false;
+    persistLocal();
+    V.sources.refresh();
+  }
+  sendBtn.addEventListener('click',()=>askAssistant());
+  chatIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askAssistant();}});
+
+  const quickBar=h('div',{class:'ai-quick'},
+    ['Summarize active sources','High-yield exam pearls','What mechanisms are covered?','Compare key terms'].map(lbl=>
+      h('button',{class:'pill-btn',type:'button',onclick:()=>askAssistant(lbl)},lbl)));
+
+  el.append(
+    h('div',{class:'split-desk'},
+      h('div',{class:'panel stack'},
+        h('div',{class:'cta'},h('h2',{style:'margin:0'},'Sources & Files'),srcCount),
+        h('div',{class:'formrow'},h('label',{class:'field'},h('span',{},'Default subject for new files'),srcSubj),h('span',{class:'note'},'Active sources feed into Cards, Quiz & AI Assistant')),
+        dz,upStatus,srcList),
+      h('div',{class:'panel stack'},
+        h('div',{class:'cta'},h('div',{style:'display:flex;align-items:center;gap:8px;flex-wrap:wrap'},h('h2',{style:'margin:0'},'AI Study Assistant'),modeChip),
+          h('div',{class:'actions'},keyToggle,clearBtn)),
+        keyBox,quickBar,chatBox,
+        h('div',{class:'formrow'},chatIn,sendBtn))));
+
+  V.sources={el,refresh(){
+    const act=activeSources();
+    srcCount.textContent=act.length+' active / '+S.sources.length+' total';
+    const m=aiMode();
+    modeChip.textContent=m==='claude'?'Claude connected':m==='gemini'?'Gemini Vision & Q&A':'Local Reader';
+    modeChip.className='chip '+(m==='local'?'warn':'good');
+    sendBtn.disabled=aiBusy;
+    keyIn.value=S.profile.geminiKey||'';
+
+    sub(srcList,S.sources.length?S.sources.map(s=>{
+      const thumb=s.kind==='image'&&s.dataUrl
+        ?h('div',{class:'src-thumb'},h('img',{src:s.dataUrl,alt:s.name}))
+        :h('div',{class:'src-thumb'},s.kind==='pdf'?'PDF':'TXT');
+      const chk=h('input',{type:'checkbox',checked:s.active!==false,'aria-label':'Use '+s.name+' as source'});
+      chk.addEventListener('change',()=>putSource({...s,active:chk.checked}));
+      const del=h('button',{class:'btn sm danger',type:'button'},armed===s.id?'Sure?':'Delete');
+      del.addEventListener('click',()=>{
+        if(armed===s.id){clearTimeout(armT);armed=null;delSource(s.id);}
+        else{armed=s.id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;V.sources.refresh();},3000);V.sources.refresh();}
+      });
+      const preview=inspecting===s.id?(()=>{
+        const noteIn=h('textarea',{rows:'2',placeholder:'Add notes, labels, or key points for this file/pic…'});
+        noteIn.value=s.note||'';
+        const saveNote=h('button',{class:'btn sm primary',type:'button',onclick:()=>{putSource({...s,note:noteIn.value.trim()});}},'Save note');
+        const txtIn=s.kind!=='image'?h('textarea',{rows:'5',readonly:true},s.text||'(No text extracted)'):null;
+        return h('div',{class:'src-preview'},
+          s.kind==='image'&&s.dataUrl?h('img',{src:s.dataUrl,alt:s.name}):null,
+          s.summary?h('div',{class:'explain'},s.summary):null,
+          txtIn,
+          h('div',{class:'formrow'},noteIn,saveNote));
+      })():null;
+      const meta=(s.kind==='image'?'Image':s.kind.toUpperCase())+(s.text?' · '+s.text.length+' chars':'')+(s.summary?' · AI read':'');
+      return h('div',{class:'src-card'},
+        thumb,
+        h('div',{style:'min-width:0'},
+          h('div',{class:'t'},s.name),
+          h('div',{class:'s'},s.summary||s.note||(s.text?s.text.slice(0,140):'No notes yet')),
+          h('div',{style:'margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center'},
+            chip(s.subject,'acc'),
+            h('span',{class:'note'},meta),
+            h('label',{class:'src-toggle'},chk,h('span',{},'Use as source'))),
+          preview),
+        h('div',{class:'src-actions'},
+          h('button',{class:'btn sm',type:'button',onclick:()=>{inspecting=inspecting===s.id?null:s.id;V.sources.refresh();}},inspecting===s.id?'Hide':'Read'),
+          h('button',{class:'btn sm',type:'button',onclick:()=>{inspecting=s.id;analyzeOne(s);}},'Analyze'),
+          del));
+    }):h('p',{class:'note'},'No files or pics yet. Upload lecture slides, PDFs, or textbook photos above.'));
+
+    const msgs=S.aiChat.length?S.aiChat:[{role:'bot',text:'Upload your files or pics above, then ask me to summarize them, explain a diagram, or pull out high-yield exam points.'}];
+    sub(chatBox,msgs.map(m=>h('div',{class:'ai-msg '+m.role,dir:'auto'},m.text)));
+    chatBox.scrollTop=chatBox.scrollHeight;
+  }};
+  return el;
+}
+
+/* ---------- Focus timer ---------- */
+const T={mode:'focus',focusMin:50,breakMin:10,total:50*60000,remaining:50*60000,running:false,endAt:0,iv:null,subject:'Anatomy',wake:null};
+let actx=null;
+function ensureAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}}
+function beep(){
+  try{
+    if(!actx)return;
+    const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+    o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.85);
+  }catch(e){}
+}
+function setMode(m){T.mode=m;T.total=T.remaining=(m==='focus'?T.focusMin:T.breakMin)*60000;}
+function tick(){
+  if(!T.running)return;
+  T.remaining=Math.max(0,T.endAt-Date.now());
+  if(T.remaining<=0){
+    T.running=false;clearInterval(T.iv);releaseWake();
+    if(T.mode==='focus'){bumpDay({minutes:T.focusMin,subject:T.subject});setMode('break');}else setMode('focus');
+    beep();
+  }
+  updateTimer();
+}
+function startT(){
+  if(T.running)return;
+  ensureAudio();
+  T.endAt=Date.now()+T.remaining;T.running=true;T.iv=setInterval(tick,250);
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{T.wake=l;}).catch(()=>{});}catch(e){}
+  updateTimer();
+}
+function releaseWake(){try{if(T.wake){T.wake.release();T.wake=null;}}catch(e){}}
+function pauseT(){
+  if(!T.running)return;
+  T.remaining=Math.max(0,T.endAt-Date.now());T.running=false;clearInterval(T.iv);releaseWake();updateTimer();
+}
+function resetT(){
+  pauseT();
+  const elapsed=T.total-T.remaining;
+  if(T.mode==='focus'&&elapsed>=60000)bumpDay({minutes:Math.floor(elapsed/60000),subject:T.subject});
+  T.remaining=T.total;updateTimer();
+}
+function setDur(f,b){
+  if(T.running)return;
+  T.focusMin=Math.min(180,Math.max(1,Math.round(f)||25));T.breakMin=Math.min(60,Math.max(1,Math.round(b)||5));
+  T.total=T.remaining=(T.mode==='focus'?T.focusMin:T.breakMin)*60000;updateTimer();
+}
+function buildFocus(){
+  const el=h('section',{class:'view',hidden:true});
+  const mode=h('span',{class:'eyebrow'});
+  const clock=h('div',{class:'clock'});
+  const prog=h('div',{class:'meter big',style:'width:100%'},h('i'));
+  const start=h('button',{class:'btn primary',type:'button',style:'min-width:120px',onclick:()=>T.running?pauseT():startT()});
+  const reset=h('button',{class:'btn',type:'button',onclick:resetT},'Reset');
+  const skip=h('button',{class:'btn',type:'button',onclick:()=>{if(T.running)return;setMode(T.mode==='focus'?'break':'focus');updateTimer();}});
+  const presets=[[25,5],[50,10],[90,15]].map(([f,b])=>{const p=h('button',{class:'pbtn',type:'button',onclick:()=>setDur(f,b)},f+' / '+b);p._f=f;p._b=b;return p;});
+  const fIn=h('input',{id:'fMin',type:'number',min:'1',max:'180',inputmode:'numeric'});
+  const bIn=h('input',{id:'bMin',type:'number',min:'1',max:'60',inputmode:'numeric'});
+  const fSub=h('select',{id:'fSubj'},SUBJECTS.map(s=>h('option',{value:s},s)));
+  fIn.value=T.focusMin;bIn.value=T.breakMin;
+  const onDur=()=>setDur(Number(fIn.value),Number(bIn.value));
+  fIn.addEventListener('change',onDur);bIn.addEventListener('change',onDur);
+  fSub.addEventListener('change',()=>{T.subject=fSub.value;});
+  const log=h('div',{class:'muted small'});
+  el.append(h('div',{class:'panel center'},mode,clock,prog,h('div',{class:'actions'},start,reset,skip),h('div',{class:'pre',role:'group','aria-label':'Presets (focus / break minutes)'},presets)),
+    h('div',{class:'panel stack'},h('h2',{style:'margin:0'},'Session settings'),
+      h('div',{class:'durs'},
+        h('label',{class:'field'},h('span',{},'Focus (min)'),fIn),
+        h('label',{class:'field'},h('span',{},'Break (min)'),bIn),
+        h('label',{class:'field',style:'grid-column:span 1'},h('span',{},'Logs to'),fSub)),
+      h('p',{class:'note'},'Finished focus blocks are added to your minutes for today. If you reset partway, the full minutes you studied are logged.'),log));
+  V.focus={el,refresh(){
+    const d=S.days[today()]||{},sj=d.subj||{};
+    const parts2=Object.keys(sj).map(k=>k+' '+sj[k]+' min');
+    log.textContent='Today: '+(d.minutes||0)+' min focused'+(parts2.length?' ('+parts2.join(', ')+')':'')+'.';
+    presets.forEach(p=>{p.setAttribute('aria-pressed',String(p._f===T.focusMin&&p._b===T.breakMin));});
+    updateTimer();
+  },upd(){
+    const run=T.running;
+    mode.textContent=T.mode==='focus'?'Focus block':'Break';
+    clock.textContent=mmss(T.remaining);
+    prog.firstChild.style.width=(T.total?Math.round((T.total-T.remaining)/T.total*100):0)+'%';
+    start.textContent=run?'Pause':(T.remaining<T.total?'Resume':'Start');
+    skip.textContent=T.mode==='focus'?'Skip to break':'Skip to focus';skip.disabled=run;
+    fIn.disabled=bIn.disabled=run;presets.forEach(p=>{p.disabled=run;});
+    if(document.activeElement!==fIn)fIn.value=T.focusMin;
+    if(document.activeElement!==bIn)bIn.value=T.breakMin;
+  }};
+  return el;
+}
+function updateTimer(){
+  if(V.focus&&V.focus.upd)V.focus.upd();
+  const m=document.getElementById('miniTimer');
+  const active=T.running||T.remaining<T.total;
+  m.hidden=!active||!ready();
+  if(active)m.textContent=(T.running?'● ':'❚❚ ')+mmss(T.remaining)+(T.mode==='focus'?' focus':' break');
+}
+
+/* ---------- GitHub Sync ---------- */
+function openGithubModal(){
+  const old=document.getElementById('ghModalWrap');
+  if(old)old.remove();
+  const repoIn=h('input',{type:'text',placeholder:'username/repo-name',value:S.profile.ghRepo||''});
+  const branchIn=h('input',{type:'text',placeholder:'main',value:S.profile.ghBranch||'main'});
+  const pathIn=h('input',{type:'text',placeholder:'med-study-desk-data.json',value:S.profile.ghPath||'med-study-desk-data.json'});
+  const tokIn=h('input',{type:'password',placeholder:'ghp_... (Personal Access Token with repo scope)',value:S.profile.ghToken||''});
+  const st=h('p',{class:'note',role:'status'},'Connect a GitHub repository to push or pull your cards, study log, and sources.');
+  const saveCfg=()=>{
+    S.profile.ghRepo=repoIn.value.trim();
+    S.profile.ghBranch=branchIn.value.trim()||'main';
+    S.profile.ghPath=pathIn.value.trim()||'med-study-desk-data.json';
+    S.profile.ghToken=tokIn.value.trim();
+    saveProfile();
+  };
+  async function ghPush(){
+    saveCfg();
+    const repo=S.profile.ghRepo,branch=S.profile.ghBranch,filePath=S.profile.ghPath,tok=S.profile.ghToken;
+    if(!repo||!tok){st.textContent='Enter both owner/repo and a GitHub token.';return;}
+    st.textContent='Pushing backup to GitHub…';
+    try{
+      const url='https://api.github.com/repos/'+repo+'/contents/'+filePath;
+      const hdrs={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok,'Content-Type':'application/json'};
+      let sha=null;
+      const chk=await fetch(url+'?ref='+encodeURIComponent(branch),{headers:hdrs});
+      if(chk.ok){const d=await chk.json();sha=d.sha||null;}
+      const payload={cards:S.cards,days:S.days,sources:S.sources.map(s=>({...s,dataUrl:s.dataUrl&&s.dataUrl.length<120000?s.dataUrl:''})),profile:{exams:S.profile.exams||[]},updatedAt:new Date().toISOString()};
+      const jsonStr=JSON.stringify(payload,null,2);
+      const b64=btoa(unescape(encodeURIComponent(jsonStr)));
+      const body={message:'Update Med Study Desk backup ('+today()+')',content:b64,branch};
+      if(sha)body.sha=sha;
+      const putRes=await fetch(url,{method:'PUT',headers:hdrs,body:JSON.stringify(body)});
+      if(!putRes.ok){const e=await putRes.text();throw new Error(putRes.status+': '+e.slice(0,120));}
+      st.textContent='Pushed '+S.cards.length+' cards & '+S.sources.length+' sources to '+repo+' ('+branch+').';
+    }catch(err){st.textContent='GitHub push failed: '+(err.message||'error');}
+  }
+  async function ghPull(){
+    saveCfg();
+    const repo=S.profile.ghRepo,branch=S.profile.ghBranch,filePath=S.profile.ghPath,tok=S.profile.ghToken;
+    if(!repo){st.textContent='Enter owner/repo first.';return;}
+    st.textContent='Pulling from GitHub…';
+    try{
+      const url='https://api.github.com/repos/'+repo+'/contents/'+filePath+'?ref='+encodeURIComponent(branch);
+      const hdrs={'Accept':'application/vnd.github+json'};
+      if(tok)hdrs['Authorization']='Bearer '+tok;
+      const res=await fetch(url,{headers:hdrs});
+      if(!res.ok)throw new Error(res.status+' '+res.statusText);
+      const d=await res.json();
+      const raw=decodeURIComponent(escape(atob((d.content||'').replace(/\n/g,''))));
+      const o=JSON.parse(raw);
+      if(Array.isArray(o.cards))S.cards=o.cards;
+      if(o.days&&typeof o.days==='object')S.days=o.days;
+      if(Array.isArray(o.sources))S.sources=o.sources;
+      if(o.profile&&Array.isArray(o.profile.exams))S.profile.exams=o.profile.exams;
+      persistLocal();refreshAll();
+      st.textContent='Restored '+S.cards.length+' cards & '+S.sources.length+' sources from GitHub.';
+    }catch(err){st.textContent='GitHub pull failed: '+(err.message||'error');}
+  }
+  const impIn=h('input',{type:'file',accept:'.json',hidden:true});
+  impIn.addEventListener('change',async()=>{
+    const f=impIn.files&&impIn.files[0];if(!f)return;
+    try{
+      const o=JSON.parse(await f.text());
+      if(Array.isArray(o.cards))S.cards=o.cards;
+      if(o.days)S.days=o.days;
+      if(Array.isArray(o.sources))S.sources=o.sources;
+      persistLocal();refreshAll();
+      st.textContent='Imported backup from '+f.name+'.';
+    }catch(e){st.textContent='Invalid JSON backup file.';}
+  });
+  const wrap=h('div',{id:'ghModalWrap',class:'gh-backdrop',onclick:e=>{if(e.target===wrap)wrap.remove();}},
+    h('div',{class:'gh-modal'},
+      h('div',{class:'cta'},h('h2',{style:'margin:0'},'GitHub Sync & Backup'),h('button',{class:'btn sm',type:'button',onclick:()=>wrap.remove()},'✕')),
+      h('label',{class:'field'},h('span',{},'Repository (owner/repo)'),repoIn),
+      h('div',{class:'grid2'},
+        h('label',{class:'field'},h('span',{},'Branch'),branchIn),
+        h('label',{class:'field'},h('span',{},'File path'),pathIn)),
+      h('label',{class:'field'},h('span',{},'GitHub Token (stored only in this browser)'),tokIn),
+      h('div',{class:'actions'},
+        h('button',{class:'btn primary',type:'button',onclick:ghPush},'Push Data'),
+        h('button',{class:'btn',type:'button',onclick:ghPull},'Pull Data'),
+        h('button',{class:'btn sm',type:'button',onclick:async()=>{
+          saveCfg();
+          const repo=S.profile.ghRepo,branch=S.profile.ghBranch,tok=S.profile.ghToken;
+          if(!repo||!tok){st.textContent='Enter owner/repo and GitHub token to update live site.';return;}
+          st.textContent='Publishing index.html to GitHub Pages…';
+          try{
+            const clone=document.documentElement.cloneNode(true);
+            const mw=clone.querySelector('#ghModalWrap');if(mw)mw.remove();
+            const cw=clone.querySelector('#cmdModalWrap');if(cw)cw.remove();
+            const html='<!doctype html>\n'+clone.outerHTML;
+            const url='https://api.github.com/repos/'+repo+'/contents/index.html';
+            const hdrs={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok,'Content-Type':'application/json'};
+            let sha=null;
+            const chk=await fetch(url+'?ref='+encodeURIComponent(branch),{headers:hdrs});
+            if(chk.ok){const d=await chk.json();sha=d.sha||null;}
+            const b64=btoa(unescape(encodeURIComponent(html)));
+            const body={message:'One-click update Med Study Desk ('+today()+')',content:b64,branch};
+            if(sha)body.sha=sha;
+            const r=await fetch(url,{method:'PUT',headers:hdrs,body:JSON.stringify(body)});
+            if(!r.ok)throw new Error(r.status+' '+r.statusText);
+            const [owner,rname]=repo.split('/');
+            const live='https://'+owner+'.github.io/'+(rname===owner+'.github.io'?'':rname+'/');
+            st.textContent='Published index.html! Live at '+live;
+          }catch(err){st.textContent='Publish failed: '+(err.message||'error');}
+        }},'Update Live Site (index.html)'),
+        h('button',{class:'btn sm',type:'button',onclick:async()=>{
+          saveCfg();
+          const repo=S.profile.ghRepo,branch=S.profile.ghBranch,tok=S.profile.ghToken;
+          if(!repo||!tok){st.textContent='Enter owner/repo and GitHub token to share a deck.';return;}
+          const slug=('deck-'+today()+'-'+Math.random().toString(36).slice(2,6)).toLowerCase()+'.json';
+          const deckPath='decks/'+slug;
+          st.textContent='Publishing shareable deck…';
+          try{
+            const url='https://api.github.com/repos/'+repo+'/contents/'+deckPath;
+            const hdrs={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok,'Content-Type':'application/json'};
+            const b64=btoa(unescape(encodeURIComponent(JSON.stringify({cards:S.cards,sharedAt:today()},null,2))));
+            const r=await fetch(url,{method:'PUT',headers:hdrs,body:JSON.stringify({message:'Share deck '+slug,content:b64,branch})});
+            if(!r.ok)throw new Error(r.status+' '+r.statusText);
+            const [owner,rname]=repo.split('/');
+            const base='https://'+owner+'.github.io/'+(rname===owner+'.github.io'?'':rname+'/');
+            const shareUrl=base+'?deck='+encodeURIComponent(deckPath);
+            try{await navigator.clipboard.writeText(shareUrl);}catch(e){}
+            st.textContent='Shareable link copied: '+shareUrl;
+          }catch(err){st.textContent='Share failed: '+(err.message||'error');}
+        }},'Share Deck Link'),
+        h('button',{class:'btn sm',type:'button',onclick:()=>{
+          const blob=new Blob([JSON.stringify({cards:S.cards,days:S.days,sources:S.sources,profile:{exams:S.profile.exams||[]}},null,2)],{type:'application/json'});
+          const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='med-study-desk-backup.json';a.click();
+        }},'Export JSON'),
+        h('button',{class:'btn sm',type:'button',onclick:()=>impIn.click()},'Import JSON'),
+        impIn),
+      st));
+  document.body.append(wrap);
+}
+function showToast(msg){
+  const t=h('div',{class:'toast'},msg);
+  document.body.append(t);
+  setTimeout(()=>t.remove(),3800);
+}
+function openCmdPalette(){
+  const old=document.getElementById('cmdModalWrap');
+  if(old){old.remove();return;}
+  const inp=h('input',{type:'search',placeholder:'Jump to tab, card, source, or action…'});
+  const res=h('div',{class:'cmd-list'});
+  const render=()=>{
+    const q=inp.value.trim().toLowerCase();
+    const items=[];
+    VIEWS.forEach(v=>{if(!q||LABELS[v].toLowerCase().includes(q))items.push({label:'Go to '+LABELS[v],tag:'Tab',fn:()=>go(v)});});
+    if(!q||'github sync share'.includes(q))items.push({label:'Open GitHub Sync & Share',tag:'Action',fn:openGithubModal});
+    if(!q||'dark light theme'.includes(q))items.push({label:'Toggle Dark / Light Theme',tag:'Action',fn:()=>document.getElementById('themeBtn').click()});
+    S.cards.filter(c=>q&&(c.front+' '+c.back+' '+(c.lecture||'')).toLowerCase().includes(q)).slice(0,5).forEach(c=>{
+      items.push({label:c.front.slice(0,68),tag:c.subject,fn:()=>go('cards')});
+    });
+    S.sources.filter(s=>q&&(s.name+' '+(s.note||'')).toLowerCase().includes(q)).slice(0,4).forEach(s=>{
+      items.push({label:s.name,tag:'Source',fn:()=>go('sources')});
+    });
+    sub(res,items.slice(0,10).map(it=>h('button',{class:'cmd-item',type:'button',onclick:()=>{wrap.remove();it.fn();}},h('span',{},it.label),chip(it.tag,'acc'))));
+  };
+  inp.addEventListener('input',render);
+  const wrap=h('div',{id:'cmdModalWrap',class:'gh-backdrop',onclick:e=>{if(e.target===wrap)wrap.remove();}},
+    h('div',{class:'gh-modal'},
+      h('div',{class:'cta'},h('strong',{},'Quick Jump'),h('button',{class:'btn sm',type:'button',onclick:()=>wrap.remove()},'Esc')),
+      inp,res));
+  render();
+  document.body.append(wrap);
+  inp.focus();
+}
+async function loadSharedDeckFromUrl(){
+  try{
+    const deckParam=new URLSearchParams(location.search).get('deck');
+    if(!deckParam)return;
+    const r=await fetch(deckParam);
+    if(!r.ok)return;
+    const d=await r.json();
+    if(Array.isArray(d.cards)&&d.cards.length){
+      const existing=new Set(S.cards.map(c=>c.front));
+      const fresh=d.cards.filter(c=>c&&c.front&&!existing.has(c.front)).map(c=>({...c,id:newId(),due:today()}));
+      if(fresh.length){addCards(fresh);showToast('Loaded '+fresh.length+' shared cards!');}
+    }
+  }catch(e){}
+}
+
+/* ---------- shell ---------- */
+const main=document.getElementById('main');
+const tabsEl=document.getElementById('tabs');
+const statusEl=document.getElementById('status');
+const loading=h('div',{class:'panel stack'});
+function buildAll(){
+  V.today=null;
+  const makers={today:buildToday,review:buildReview,cards:buildCards,quiz:buildQuiz,sources:buildSources,focus:buildFocus};
+  main.append(loading);
+  VIEWS.forEach(n=>{const e=makers[n]();V[n].el=e;main.append(e);});
+  VIEWS.forEach(n=>{
+    tabsEl.append(h('button',{class:'tab',type:'button','data-v':n,onclick:()=>go(n)},LABELS[n],n==='review'?h('span',{class:'n',hidden:true}):null));
+  });
+  document.getElementById('miniTimer').addEventListener('click',()=>go('focus'));
+  document.getElementById('ghBtn').addEventListener('click',openGithubModal);
+  document.getElementById('cmdBtn').addEventListener('click',openCmdPalette);
+  document.getElementById('themeBtn').addEventListener('click',()=>{
+    const dark=S.profile.theme==='dark'||(!S.profile.theme&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    S.profile.theme=dark?'light':'dark';
+    saveProfile();applyTheme();
+  });
+}
+function go(name){
+  if(!VIEWS.includes(name))name='today';
+  current=name;
+  if(location.hash.slice(1)!==name){try{location.hash=name;}catch(e){}}
+  if(name==='review'&&!R.queue.length&&ready()&&!R.reviewed)buildQueue();
+  try{if(document.activeElement&&document.activeElement.classList.contains('tab'))document.activeElement.blur();}catch(e){}
+  refreshAll();
+  window.scrollTo(0,0);
+}
+let pending=false;
+function refreshAll(){if(pending)return;pending=true;queueMicrotask(()=>{pending=false;doRefresh();});}
+function doRefresh(){
+  const rdy=ready();
+  let st;
+  if(S.backend==='pending')st='Connecting…';
+  else if(S.dbError)st='Not saved';
+  else if(S.backend==='cloud')st=S.writeErr?'Save failed, retry':S.loaded?'Saved to your account':S.slow?'Cannot reach saved data':'Syncing…';
+  else st=lsFail?'Not saved':'Saved in this browser';
+  statusEl.textContent=st;statusEl.classList.toggle('bad',st==='Not saved'||st==='Save failed, retry');
+  tabsEl.querySelectorAll('.tab').forEach(b=>{
+    const on=b.dataset.v===current;
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  const badge=tabsEl.querySelector('.tab[data-v="review"] .n');
+  if(badge){const n=rdy?dueCards().length:0;badge.hidden=!n;badge.textContent=n>99?'99+':n;}
+  loading.hidden=rdy;
+  if(rdy&&!R.built)buildQueue();
+  if(!rdy){
+    if(S.dbError){
+      sub(loading,[h('h2',{style:'margin:0'},'Your saved data could not be opened'),
+        h('p',{class:'muted',style:'margin:0'},'Error code: '+S.dbError+'. You can keep studying with data stored in this browser only.'),
+        h('div',{class:'actions'},h('button',{class:'btn primary',type:'button',onclick:()=>{loadLocal();refreshAll();}},'Use this browser only'))]);
+    }else{
+      sub(loading,[h('h2',{style:'margin:0'},'Opening your desk…'),
+        h('p',{class:'muted',style:'margin:0'},S.slow?'Still trying to reach your saved cards. They will appear when the connection comes back.':'Loading your cards and study history.')]);
+    }
+  }
+  VIEWS.forEach(n=>{V[n].el.hidden=!rdy||n!==current;if(rdy)V[n].refresh();});
+  updateTimer();
+}
+
+document.addEventListener('paste',async e=>{
+  if(current!=='sources'||!ready())return;
+  const tg=e.target&&e.target.tagName;
+  if(tg==='INPUT'||tg==='TEXTAREA')return;
+  const items=e.clipboardData&&e.clipboardData.items?Array.from(e.clipboardData.items):[];
+  const imgItem=items.find(it=>it.type.startsWith('image/'));
+  if(imgItem){
+    const blob=imgItem.getAsFile();
+    if(blob){
+      const subjEl=document.getElementById('srcSubj');
+      const obj=await ingestFile(new File([blob],'Pasted image '+(S.sources.length+1)+'.png',{type:blob.type}),subjEl?subjEl.value:'Clinical');
+      putSource(obj);
+    }
+  }
+});
+window.addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(VIEWS.includes(n)&&n!==current){current=n;if(n==='review'&&!R.queue.length&&ready()&&!R.reviewed)buildQueue();refreshAll();}});
+document.addEventListener('keydown',ev=>{
+  if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();openCmdPalette();return;}
+  if(ev.key==='Escape'){const cm=document.getElementById('cmdModalWrap');if(cm){cm.remove();return;}const gm=document.getElementById('ghModalWrap');if(gm){gm.remove();return;}}
+  if(current!=='review'||!ready()||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  const tg=ev.target&&ev.target.tagName;
+  if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
+  if(tg==='BUTTON'&&!ev.target.classList.contains('tab'))return;
+  if(!R.queue.length)return;
+  if(!R.shown&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();R.shown=true;V.review.refresh();}
+  else if(R.shown&&'1234'.includes(ev.key)&&ev.key.length===1){ev.preventDefault();rate(Number(ev.key));}
+});
+
+buildAll();
+const h0=location.hash.slice(1);
+current=VIEWS.includes(h0)?h0:'today';
+applyTheme();doRefresh();loadSharedDeckFromUrl();
+/* ---------- Android / PWA Install Support ---------- */
+(function initPWA(){
+  try{
+    const mkIcon=(sz)=>{
+      const cv=document.createElement('canvas');cv.width=sz;cv.height=sz;
+      const c=cv.getContext('2d');
+      c.fillStyle='#111827';
+      c.beginPath();c.roundRect(0,0,sz,sz,sz*0.24);c.fill();
+      c.strokeStyle='#FFFFFF';c.lineWidth=sz*0.08;c.lineCap='round';c.lineJoin='round';
+      c.beginPath();
+      c.moveTo(sz*0.16,sz*0.5);c.lineTo(sz*0.33,sz*0.5);c.lineTo(sz*0.42,sz*0.28);
+      c.lineTo(sz*0.58,sz*0.72);c.lineTo(sz*0.67,sz*0.5);c.lineTo(sz*0.84,sz*0.5);
+      c.stroke();
+      return cv.toDataURL('image/png');
+    };
+    const manifest={
+      name:'Med Study Desk',
+      short_name:'Med Study',
+      description:'Medical spaced-repetition flashcards, clinical vignettes, sources & AI study assistant.',
+      start_url:'./',
+      display:'standalone',
+      background_color:'#FFF6F3',
+      theme_color:'#7C3AED',
+      icons:[
+        {src:mkIcon(192),sizes:'192x192',type:'image/png',purpose:'any maskable'},
+        {src:mkIcon(512),sizes:'512x512',type:'image/png',purpose:'any maskable'}
+      ]
+    };
+    const mUrl=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+    const link=document.createElement('link');link.rel='manifest';link.href=mUrl;
+    document.head.appendChild(link);
+
+    const apple=document.createElement('link');apple.rel='apple-touch-icon';apple.href=mkIcon(192);
+    document.head.appendChild(apple);
+
+    let deferredPrompt=null;
+    const ib=document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt',e=>{
+      e.preventDefault();deferredPrompt=e;
+      if(ib)ib.hidden=false;
+    });
+    if(ib){
+      ib.addEventListener('click',async()=>{
+        if(!deferredPrompt)return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt=null;ib.hidden=true;
+      });
+    }
+    if(location.protocol==='https:'&&'serviceWorker' in navigator){
+      const swCode="self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());self.addEventListener('fetch',()=>{});";
+      const swUrl=URL.createObjectURL(new Blob([swCode],{type:'application/javascript'}));
+      navigator.serviceWorker.register(swUrl).catch(()=>{});
+    }
+  }catch(e){}
+})();
+
+initStore();
+initAI();
+})();
+</script>
+
+</body></html>
